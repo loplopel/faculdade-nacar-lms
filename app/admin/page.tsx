@@ -1,109 +1,129 @@
-const actions = [
-  {
-    title: 'Criar novo curso',
-    description: 'Cadastrar título, descrição, categoria, status e regras do curso.',
-    href: '/admin/novo-curso',
-  },
-  {
-    title: 'Gerenciar cursos',
-    description: 'Acessar aulas e provas dos cursos já cadastrados.',
-    href: '/admin/cursos',
-  },
-  {
-    title: 'Categorias',
-    description: 'Organizar cursos por atendimento, vendas, produtos, garantia e outros temas.',
-    href: '/admin/categorias',
-  },
-  {
-    title: 'Usuários e perfis',
-    description: 'Cadastrar e editar colaboradores, cargos, lojas, regiões, perfis e situação.',
-    href: '/admin/usuarios',
-  },
-  {
-    title: 'Lojas',
-    description: 'Cadastrar, editar e inativar lojas usadas em usuários, matrículas e relatórios.',
-    href: '/admin/lojas',
-  },
-  {
-    title: 'Cargos e funções',
-    description: 'Padronizar cargos para filtros, relatórios e futuras trilhas obrigatórias.',
-    href: '/admin/cargos',
-  },
-  {
-    title: 'Grupos de usuários',
-    description: 'Organizar colaboradores por grupos para preparar trilhas corporativas.',
-    href: '/admin/grupos',
-  },
+'use client';
 
+import { useEffect, useState } from 'react';
+import {
+  AlertTriangle,
+  BarChart3,
+  BookOpen,
+  Briefcase,
+  CheckCircle2,
+  FolderTree,
+  GraduationCap,
+  Library,
+  Megaphone,
+  PlusCircle,
+  Route,
+  ShieldCheck,
+  Store,
+  UserCog,
+  Users,
+  UsersRound,
+  type LucideIcon,
+} from 'lucide-react';
+import { supabase } from '../../lib/supabaseClient';
+import { getCurrentProfile, type UserRole } from '../../lib/auth';
+import { percent } from '../../lib/format';
+import { PageContainer, PageHeader, StatTile } from '../../components/ui';
+
+type Action = { title: string; description: string; href: string; icon: LucideIcon; roles?: UserRole[] };
+
+const sections: { title: string; actions: Action[] }[] = [
   {
-    title: 'Trilhas obrigatórias',
-    description: 'Criar trilhas de treinamento por loja, cargo, grupo ou perfil e matricular colaboradores automaticamente.',
-    href: '/admin/trilhas',
+    title: 'Conteúdo',
+    actions: [
+      { title: 'Novo curso', description: 'Título, categoria, status e regras.', href: '/admin/novo-curso', icon: PlusCircle, roles: ['admin', 'instrutor'] },
+      { title: 'Cursos, aulas e provas', description: 'Editar cursos já cadastrados.', href: '/admin/cursos', icon: BookOpen },
+      { title: 'Categorias', description: 'Organizar cursos por tema.', href: '/admin/categorias', icon: FolderTree, roles: ['admin', 'instrutor'] },
+      { title: 'Biblioteca', description: 'Materiais, vídeos e PDFs.', href: '/biblioteca', icon: Library },
+    ],
   },
   {
-    title: 'Segurança e produção',
-    description: 'Checklist da v2.0, permissões por perfil, RLS e passos seguros antes do domínio oficial.',
-    href: '/admin/seguranca',
+    title: 'Pessoas e acesso',
+    actions: [
+      { title: 'Usuários', description: 'Cadastro, perfil e situação.', href: '/admin/usuarios', icon: UserCog, roles: ['admin', 'gestor'] },
+      { title: 'Matrículas', description: 'Liberar cursos e definir prazos.', href: '/admin/matriculas', icon: GraduationCap },
+      { title: 'Trilhas obrigatórias', description: 'Matrícula automática por público.', href: '/admin/trilhas', icon: Route },
+      { title: 'Lojas', description: 'Unidades do grupo.', href: '/admin/lojas', icon: Store, roles: ['admin', 'gestor'] },
+      { title: 'Cargos', description: 'Funções para filtros e trilhas.', href: '/admin/cargos', icon: Briefcase, roles: ['admin', 'gestor'] },
+      { title: 'Grupos', description: 'Equipes e turmas.', href: '/admin/grupos', icon: UsersRound, roles: ['admin', 'gestor'] },
+    ],
   },
   {
-    title: 'Produção final e domínio',
-    description: 'Checklist da v2.1, validação mobile, backup estável e preparo do domínio faculdade.nacar.com.br.',
-    href: '/admin/producao',
-  },
-  {
-    title: 'Matrículas e acessos',
-    description: 'Liberar cursos para colaboradores, controlar status e acompanhar a jornada do aluno.',
-    href: '/admin/matriculas',
-  },
-  {
-    title: 'Relatórios',
-    description: 'Acompanhar matrículas, progresso, aprovações, certificados e pendências por colaborador e curso.',
-    href: '/admin/relatorios',
-  },
-  {
-    title: 'Biblioteca e materiais',
-    description: 'Consultar materiais enviados, vídeos, PDFs, imagens e links vinculados às aulas.',
-    href: '/biblioteca',
+    title: 'Acompanhamento',
+    actions: [
+      { title: 'Relatórios executivos', description: 'Indicadores, ranking, atrasos e CSV.', href: '/admin/relatorios', icon: BarChart3 },
+      { title: 'Avisos', description: 'Comunicados para os colaboradores.', href: '/admin/avisos', icon: Megaphone, roles: ['admin', 'gestor'] },
+      { title: 'Segurança e produção', description: 'Checklists de publicação.', href: '/admin/seguranca', icon: ShieldCheck, roles: ['admin'] },
+    ],
   },
 ];
 
-export default function AdminPage() {
+export default function AdminHomePage() {
+  const [role, setRole] = useState<UserRole>('funcionario');
+  const [stats, setStats] = useState({ people: 0, courses: 0, enrollments: 0, approved: 0, overdue: 0 });
+
+  useEffect(() => {
+    async function load() {
+      const profile = await getCurrentProfile();
+      if (profile) setRole(profile.role);
+
+      const count = (query: PromiseLike<{ count: number | null }>) => query.then((r) => r.count || 0);
+      const today = new Date().toISOString().slice(0, 10);
+
+      const [people, courses, enrollments, approved, overdue] = await Promise.all([
+        count(supabase.from('profiles').select('id', { count: 'exact', head: true })),
+        count(supabase.from('courses').select('id', { count: 'exact', head: true }).eq('status', 'published')),
+        count(supabase.from('enrollments').select('id', { count: 'exact', head: true })),
+        count(supabase.from('enrollments').select('id', { count: 'exact', head: true }).eq('status', 'approved')),
+        count(supabase.from('enrollments').select('id', { count: 'exact', head: true }).lt('due_date', today).neq('status', 'approved')),
+      ]);
+
+      setStats({ people, courses, enrollments, approved, overdue });
+    }
+
+    load();
+  }, []);
+
   return (
-    <main className="min-h-screen p-6 text-white md:p-10">
-      <div className="mx-auto max-w-7xl">
-        <div className="mb-8 rounded-[2rem] border border-[#2d3a52] bg-[#1b2435]/90 p-8 shadow-2xl">
-          <p className="text-sm uppercase tracking-[0.35em] text-[#f36b2a]">
-            Painel Administrativo
-          </p>
-          <h1 className="mt-4 text-4xl font-black md:text-5xl">
-            Administração
-          </h1>
-          <p className="mt-3 max-w-3xl text-zinc-300">
-            Área de gestão dos cursos, categorias, aulas, provas, certificados, usuários, lojas, cargos, grupos, trilhas obrigatórias e relatórios da Faculdade Nacar.
-          </p>
-        </div>
+    <PageContainer>
+      <PageHeader kicker="Painel administrativo" title="Administração" description="Gestão de cursos, pessoas, trilhas e indicadores da Faculdade Nacar." />
 
-        <div className="grid gap-5 md:grid-cols-2">
-          {actions.map((action) => (
-            <article
-              key={action.title}
-              className="rounded-3xl border border-[#2d3a52] bg-[#1b2435]/80 p-6 shadow-xl"
-            >
-              <h2 className="text-2xl font-black">{action.title}</h2>
-              <p className="mt-3 text-sm leading-6 text-zinc-400">
-                {action.description}
-              </p>
-
-              <a
-                href={action.href}
-                className="mt-6 inline-block rounded-full bg-[#f36b2a] px-5 py-3 text-sm font-bold shadow-[0_0_20px_rgba(243,107,42,0.25)] hover:bg-[#ff6a24]"
-              >
-                Acessar
-              </a>
-            </article>
-          ))}
-        </div>
+      <div className="mb-8 grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <StatTile label="Colaboradores" value={stats.people} icon={Users} />
+        <StatTile label="Cursos publicados" value={stats.courses} icon={BookOpen} tone="accent" />
+        <StatTile label="Taxa de conclusão" value={`${percent(stats.approved, stats.enrollments)}%`} hint={`${stats.approved} de ${stats.enrollments} matrículas`} icon={CheckCircle2} tone="green" />
+        <StatTile label="Prazos vencidos" value={stats.overdue} icon={AlertTriangle} tone={stats.overdue ? 'red' : 'neutral'} />
       </div>
-    </main>
+
+      <div className="space-y-8">
+        {sections.map((section) => {
+          const visible = section.actions.filter((action) => !action.roles || action.roles.includes(role));
+          if (visible.length === 0) return null;
+
+          return (
+            <section key={section.title}>
+              <h2 className="mb-3 text-sm font-semibold uppercase tracking-[0.15em] text-ink-muted">{section.title}</h2>
+              <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                {visible.map(({ title, description, href, icon: Icon }) => (
+                  <a
+                    key={href}
+                    href={href}
+                    className="group flex items-start gap-4 rounded-2xl border border-line bg-surface p-4 shadow-sm transition hover:border-brand hover:shadow-md"
+                  >
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand transition group-hover:bg-brand group-hover:text-white">
+                      <Icon size={20} aria-hidden="true" />
+                    </span>
+                    <span>
+                      <span className="block font-semibold text-ink">{title}</span>
+                      <span className="mt-0.5 block text-sm text-ink-muted">{description}</span>
+                    </span>
+                  </a>
+                ))}
+              </div>
+            </section>
+          );
+        })}
+      </div>
+    </PageContainer>
   );
 }

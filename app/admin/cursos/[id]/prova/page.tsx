@@ -113,8 +113,8 @@ export default function AdminCourseExamPage() {
 
   if (loading) {
     return (
-      <main className="min-h-screen p-6 text-white md:p-10">
-        <div className="rounded-3xl border border-[#2d3a52] bg-[#1b2435]/80 p-6">
+      <main className="min-h-screen p-6 text-ink md:p-10">
+        <div className="rounded-3xl border border-line bg-surface p-6">
           Carregando prova...
         </div>
       </main>
@@ -122,32 +122,32 @@ export default function AdminCourseExamPage() {
   }
 
   return (
-    <main className="min-h-screen p-6 text-white md:p-10">
+    <main className="min-h-screen p-6 text-ink md:p-10">
       <div className="mx-auto max-w-7xl">
-        <section className="mb-8 rounded-[2rem] border border-[#2d3a52] bg-[#1b2435]/90 p-8 shadow-2xl">
-          <p className="text-sm uppercase tracking-[0.35em] text-[#f36b2a]">
+        <section className="mb-8 rounded-[2rem] border border-line bg-surface p-8 shadow-sm">
+          <p className="text-sm uppercase tracking-[0.35em] text-brand">
             Administração de prova
           </p>
 
-          <h1 className="mt-4 text-4xl font-black md:text-5xl">
+          <h1 className="mt-4 text-4xl font-bold md:text-5xl">
             {course?.title}
           </h1>
 
-          <p className="mt-3 max-w-3xl text-zinc-300">
+          <p className="mt-3 max-w-3xl text-ink-soft">
             Configure a avaliação final deste curso, nota mínima e quantidade de tentativas.
           </p>
 
           <div className="mt-6 flex flex-wrap gap-3">
             <a
               href="/cursos"
-              className="rounded-full border border-[#2d3a52] bg-white/5 px-5 py-3 text-sm font-bold text-zinc-300 hover:border-[#f36b2a] hover:text-white"
+              className="rounded-full border border-line bg-surface-muted px-5 py-3 text-sm font-bold text-ink-soft hover:border-brand hover:text-brand"
             >
               Voltar para cursos
             </a>
 
             <a
               href={`/cursos/${course?.slug}`}
-              className="rounded-full bg-[#f36b2a] px-5 py-3 text-sm font-bold text-white shadow-[0_0_20px_rgba(243,107,42,0.25)] hover:bg-[#ff6a24]"
+              className="rounded-full bg-brand px-5 py-3 text-sm font-bold text-white shadow-sm hover:bg-brand-strong"
             >
               Ver página do curso
             </a>
@@ -155,69 +155,69 @@ export default function AdminCourseExamPage() {
         </section>
 
         {successMessage && (
-          <div className="mb-6 rounded-3xl border border-green-500/40 bg-green-500/10 p-5 text-green-200">
+          <div className="mb-6 rounded-3xl border border-green-200 bg-green-50 p-5 text-green-800">
             {successMessage}
           </div>
         )}
 
         {errorMessage && (
-          <div className="mb-6 rounded-3xl border border-red-500/40 bg-red-500/10 p-5 text-red-200">
+          <div className="mb-6 rounded-3xl border border-red-200 bg-red-50 p-5 text-red-700">
             {errorMessage}
           </div>
         )}
 
         <div className="grid gap-6 xl:grid-cols-3">
           <section className="xl:col-span-2">
-            <div className="rounded-3xl border border-[#2d3a52] bg-[#1b2435]/80 p-6 shadow-xl">
-              <h2 className="text-2xl font-black">Dados da prova</h2>
+            <div className="rounded-3xl border border-line bg-surface p-6 shadow-xl">
+              <h2 className="text-2xl font-bold">Dados da prova</h2>
 
               <div className="mt-6 grid gap-5">
                 <div>
-                  <label className="mb-2 block text-sm font-bold text-zinc-300">
+                  <label className="mb-2 block text-sm font-bold text-ink-soft">
                     Título da prova
                   </label>
                   <input
                     value={title}
                     onChange={(event) => setTitle(event.target.value)}
-                    className="w-full rounded-2xl border border-[#2d3a52] bg-[#080c18]/80 px-5 py-4 text-white outline-none placeholder:text-zinc-600 focus:border-[#f36b2a]"
+                    className="w-full rounded-2xl border border-line bg-surface-muted px-5 py-4 text-ink outline-none placeholder:text-ink-faint focus:border-brand focus:ring-2 focus:ring-brand/15"
                     placeholder="Ex: Prova Final - Atendimento Nacar"
                   />
                 </div>
 
                 <div>
-                  <label className="mb-2 block text-sm font-bold text-zinc-300">
+                  <label className="mb-2 block text-sm font-bold text-ink-soft">
                     Descrição da prova
                   </label>
                   <textarea
                     value={description}
                     onChange={(event) => setDescription(event.target.value)}
                     rows={5}
-                    className="w-full rounded-2xl border border-[#2d3a52] bg-[#080c18]/80 px-5 py-4 text-white outline-none placeholder:text-zinc-600 focus:border-[#f36b2a]"
+                    className="w-full rounded-2xl border border-line bg-surface-muted px-5 py-4 text-ink outline-none placeholder:text-ink-faint focus:border-brand focus:ring-2 focus:ring-brand/15"
                     placeholder="Explique o objetivo da avaliação..."
                   />
                 </div>
 
                 <div className="grid gap-5 md:grid-cols-2">
                   <div>
-                    <label className="mb-2 block text-sm font-bold text-zinc-300">
+                    <label className="mb-2 block text-sm font-bold text-ink-soft">
                       Nota mínima
                     </label>
                     <input
                       value={minimumScore}
                       onChange={(event) => setMinimumScore(event.target.value)}
-                      className="w-full rounded-2xl border border-[#2d3a52] bg-[#080c18]/80 px-5 py-4 text-white outline-none placeholder:text-zinc-600 focus:border-[#f36b2a]"
+                      className="w-full rounded-2xl border border-line bg-surface-muted px-5 py-4 text-ink outline-none placeholder:text-ink-faint focus:border-brand focus:ring-2 focus:ring-brand/15"
                       placeholder="80"
                     />
                   </div>
 
                   <div>
-                    <label className="mb-2 block text-sm font-bold text-zinc-300">
+                    <label className="mb-2 block text-sm font-bold text-ink-soft">
                       Tentativas permitidas
                     </label>
                     <select
                       value={maxAttempts}
                       onChange={(event) => setMaxAttempts(event.target.value)}
-                      className="w-full rounded-2xl border border-[#2d3a52] bg-[#080c18]/80 px-5 py-4 text-white outline-none focus:border-[#f36b2a]"
+                      className="w-full rounded-2xl border border-line bg-surface-muted px-5 py-4 text-ink outline-none focus:border-brand focus:ring-2 focus:ring-brand/15"
                     >
                       <option value="1">1 tentativa</option>
                       <option value="2">2 tentativas</option>
@@ -231,7 +231,7 @@ export default function AdminCourseExamPage() {
                   type="button"
                   onClick={handleSaveExam}
                   disabled={saving}
-                  className="rounded-2xl bg-[#f36b2a] px-5 py-4 text-lg font-black text-white shadow-[0_0_28px_rgba(243,107,42,0.35)] hover:bg-[#ff6a24] disabled:cursor-not-allowed disabled:opacity-60"
+                  className="rounded-2xl bg-brand px-5 py-4 text-lg font-bold text-white shadow-sm hover:bg-brand-strong disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {saving ? 'Salvando...' : exam ? 'Atualizar prova' : 'Salvar prova'}
                 </button>
@@ -239,20 +239,20 @@ export default function AdminCourseExamPage() {
             </div>
           </section>
 
-          <aside className="rounded-3xl border border-[#2d3a52] bg-[#1b2435]/80 p-6 shadow-xl">
-            <h2 className="text-2xl font-black">Status da prova</h2>
+          <aside className="rounded-3xl border border-line bg-surface p-6 shadow-xl">
+            <h2 className="text-2xl font-bold">Status da prova</h2>
 
             {exam ? (
-              <div className="mt-5 rounded-2xl border border-green-500/30 bg-green-500/10 p-4">
-                <p className="font-bold text-green-200">Prova cadastrada</p>
-                <p className="mt-2 text-sm text-zinc-300">
+              <div className="mt-5 rounded-2xl border border-green-200 bg-green-50 p-4">
+                <p className="font-bold text-green-800">Prova cadastrada</p>
+                <p className="mt-2 text-sm text-ink-soft">
                   Agora podemos cadastrar perguntas e alternativas para esta avaliação.
                 </p>
               </div>
             ) : (
-              <div className="mt-5 rounded-2xl border border-[#f36b2a]/30 bg-[#f36b2a]/10 p-4">
-                <p className="font-bold text-[#ffb088]">Sem prova</p>
-                <p className="mt-2 text-sm text-zinc-300">
+              <div className="mt-5 rounded-2xl border border-accent/40 bg-accent-soft p-4">
+                <p className="font-bold text-accent-ink">Sem prova</p>
+                <p className="mt-2 text-sm text-ink-soft">
                   Este curso ainda não possui avaliação cadastrada.
                 </p>
               </div>
@@ -261,7 +261,7 @@ export default function AdminCourseExamPage() {
             {exam && (
               <a
                 href={`/admin/provas/${exam.id}/perguntas`}
-                className="mt-6 block rounded-2xl bg-[#f36b2a] px-5 py-4 text-center text-sm font-black text-white shadow-[0_0_28px_rgba(243,107,42,0.35)] hover:bg-[#ff6a24]"
+                className="mt-6 block rounded-2xl bg-brand px-5 py-4 text-center text-sm font-bold text-white shadow-sm hover:bg-brand-strong"
               >
                 Gerenciar perguntas
               </a>

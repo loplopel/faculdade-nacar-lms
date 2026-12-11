@@ -52,12 +52,12 @@ function getTypeLabel(type: string) {
 function getTypeColor(type: string) {
   const normalized = String(type || '').toLowerCase();
 
-  if (normalized === 'video') return 'border-red-400/30 bg-red-500/10 text-red-200';
-  if (normalized === 'pdf') return 'border-blue-400/30 bg-blue-500/10 text-blue-200';
-  if (normalized === 'image') return 'border-green-400/30 bg-green-500/10 text-green-200';
+  if (normalized === 'video') return 'border-red-200 bg-red-50 text-red-700';
+  if (normalized === 'pdf') return 'border-brand/20 bg-brand-soft text-brand';
+  if (normalized === 'image') return 'border-green-200 bg-green-50 text-green-800';
   if (normalized === 'link') return 'border-purple-400/30 bg-purple-500/10 text-purple-200';
 
-  return 'border-[#f36b2a]/30 bg-[#f36b2a]/10 text-[#ffb088]';
+  return 'border-accent/40 bg-accent-soft text-accent-ink';
 }
 
 function isImageUrl(url: string | null) {
@@ -149,8 +149,8 @@ export default function BibliotecaPage() {
 
   if (loading) {
     return (
-      <main className="min-h-screen p-6 text-white md:p-10">
-        <div className="rounded-3xl border border-[#2d3a52] bg-[#1b2435]/80 p-6">
+      <main className="min-h-screen p-6 text-ink md:p-10">
+        <div className="rounded-3xl border border-line bg-surface p-6">
           Carregando biblioteca...
         </div>
       </main>
@@ -158,23 +158,23 @@ export default function BibliotecaPage() {
   }
 
   return (
-    <main className="min-h-screen p-6 text-white md:p-10">
+    <main className="min-h-screen p-6 text-ink md:p-10">
       <div className="mx-auto max-w-7xl">
-        <div className="mb-8 rounded-[2rem] border border-[#2d3a52] bg-[#1b2435]/90 p-8 shadow-2xl">
+        <div className="mb-8 rounded-[2rem] border border-line bg-surface p-8 shadow-sm">
           <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-start">
             <div>
-              <p className="text-sm uppercase tracking-[0.35em] text-[#f36b2a]">
+              <p className="text-sm uppercase tracking-[0.35em] text-brand">
                 Conhecimento Nacar
               </p>
-              <h1 className="mt-4 text-4xl font-black md:text-5xl">Biblioteca</h1>
-              <p className="mt-3 max-w-3xl text-zinc-300">
+              <h1 className="mt-4 text-4xl font-bold md:text-5xl">Biblioteca</h1>
+              <p className="mt-3 max-w-3xl text-ink-soft">
                 Consulte vídeos, PDFs, imagens, links e materiais de apoio cadastrados nos cursos da Faculdade Nacar.
               </p>
             </div>
 
             <a
               href="/admin/cursos"
-              className="rounded-full border border-[#2d3a52] bg-white/5 px-5 py-3 text-sm font-bold text-zinc-300 hover:border-[#f36b2a] hover:text-white"
+              className="rounded-full border border-line bg-surface-muted px-5 py-3 text-sm font-bold text-ink-soft hover:border-brand hover:text-brand"
             >
               Gerenciar cursos
             </a>
@@ -182,42 +182,42 @@ export default function BibliotecaPage() {
         </div>
 
         {errorMessage && (
-          <div className="mb-6 rounded-3xl border border-red-500/40 bg-red-500/10 p-5 text-red-200">
+          <div className="mb-6 rounded-3xl border border-red-200 bg-red-50 p-5 text-red-700">
             {errorMessage}
           </div>
         )}
 
         <div className="mb-6 grid gap-4 md:grid-cols-4">
-          <div className="rounded-3xl border border-[#2d3a52] bg-[#1b2435]/80 p-5">
-            <p className="text-sm text-zinc-400">Materiais</p>
-            <p className="mt-2 text-3xl font-black text-[#f36b2a]">{materials.length}</p>
+          <div className="rounded-3xl border border-line bg-surface p-5">
+            <p className="text-sm text-ink-muted">Materiais</p>
+            <p className="mt-2 text-3xl font-bold text-brand">{materials.length}</p>
           </div>
-          <div className="rounded-3xl border border-[#2d3a52] bg-[#1b2435]/80 p-5">
-            <p className="text-sm text-zinc-400">Vídeos</p>
-            <p className="mt-2 text-3xl font-black text-[#f36b2a]">{totalVideos}</p>
+          <div className="rounded-3xl border border-line bg-surface p-5">
+            <p className="text-sm text-ink-muted">Vídeos</p>
+            <p className="mt-2 text-3xl font-bold text-brand">{totalVideos}</p>
           </div>
-          <div className="rounded-3xl border border-[#2d3a52] bg-[#1b2435]/80 p-5">
-            <p className="text-sm text-zinc-400">PDFs</p>
-            <p className="mt-2 text-3xl font-black text-[#f36b2a]">{totalPdfs}</p>
+          <div className="rounded-3xl border border-line bg-surface p-5">
+            <p className="text-sm text-ink-muted">PDFs</p>
+            <p className="mt-2 text-3xl font-bold text-brand">{totalPdfs}</p>
           </div>
-          <div className="rounded-3xl border border-[#2d3a52] bg-[#1b2435]/80 p-5">
-            <p className="text-sm text-zinc-400">Imagens</p>
-            <p className="mt-2 text-3xl font-black text-[#f36b2a]">{totalImages}</p>
+          <div className="rounded-3xl border border-line bg-surface p-5">
+            <p className="text-sm text-ink-muted">Imagens</p>
+            <p className="mt-2 text-3xl font-bold text-brand">{totalImages}</p>
           </div>
         </div>
 
-        <div className="mb-6 grid gap-4 rounded-3xl border border-[#2d3a52] bg-[#080c18]/70 p-4 md:grid-cols-[1fr_240px]">
+        <div className="mb-6 grid gap-4 rounded-3xl border border-line bg-surface-muted p-4 md:grid-cols-[1fr_240px]">
           <input
             value={search}
             onChange={(event) => setSearch(event.target.value)}
-            className="w-full rounded-2xl border border-[#2d3a52] bg-[#1b2435] px-4 py-3 text-white outline-none placeholder:text-zinc-500 focus:border-[#f36b2a]"
+            className="w-full rounded-2xl border border-line bg-surface px-4 py-3 text-ink outline-none placeholder:text-ink-faint focus:border-brand focus:ring-2 focus:ring-brand/15"
             placeholder="Pesquisar por curso, aula, material, tipo ou palavra-chave..."
           />
 
           <select
             value={typeFilter}
             onChange={(event) => setTypeFilter(event.target.value)}
-            className="rounded-2xl border border-[#2d3a52] bg-[#1b2435] px-4 py-3 text-white outline-none focus:border-[#f36b2a]"
+            className="rounded-2xl border border-line bg-surface px-4 py-3 text-ink outline-none focus:border-brand focus:ring-2 focus:ring-brand/15"
           >
             <option value="all">Todos os tipos</option>
             <option value="video">Vídeos</option>
@@ -230,7 +230,7 @@ export default function BibliotecaPage() {
 
         <div className="grid gap-5 md:grid-cols-2">
           {filteredMaterials.length === 0 && (
-            <div className="rounded-3xl border border-dashed border-[#2d3a52] bg-[#080c18]/60 p-8 text-zinc-400 md:col-span-2">
+            <div className="rounded-3xl border border-dashed border-line bg-surface-muted p-8 text-ink-muted md:col-span-2">
               Nenhum material encontrado. Cadastre ou envie arquivos pelo admin de aulas.
             </div>
           )}
@@ -242,7 +242,7 @@ export default function BibliotecaPage() {
             return (
               <article
                 key={material.id}
-                className="rounded-3xl border border-[#2d3a52] bg-[#1b2435]/80 p-6 shadow-xl"
+                className="rounded-3xl border border-line bg-surface p-6 shadow-xl"
               >
                 <div className="flex flex-wrap items-center gap-2">
                   <span className={`rounded-full border px-3 py-1 text-xs font-bold ${getTypeColor(material.file_type)}`}>
@@ -250,14 +250,14 @@ export default function BibliotecaPage() {
                   </span>
 
                   {course?.title && (
-                    <span className="rounded-full border border-[#2d3a52] bg-[#080c18]/70 px-3 py-1 text-xs font-bold text-zinc-400">
+                    <span className="rounded-full border border-line bg-surface-muted px-3 py-1 text-xs font-bold text-ink-muted">
                       {course.title}
                     </span>
                   )}
                 </div>
 
                 {material.file_url && material.file_type === 'image' && isImageUrl(material.file_url) && (
-                  <div className="mt-5 overflow-hidden rounded-2xl border border-[#2d3a52] bg-[#080c18]">
+                  <div className="mt-5 overflow-hidden rounded-2xl border border-line bg-surface-muted">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={material.file_url}
@@ -267,14 +267,14 @@ export default function BibliotecaPage() {
                   </div>
                 )}
 
-                <h2 className="mt-5 text-2xl font-black">{material.title}</h2>
+                <h2 className="mt-5 text-2xl font-bold">{material.title}</h2>
 
                 {lesson?.title && (
-                  <p className="mt-2 text-sm text-zinc-400">Aula: {lesson.title}</p>
+                  <p className="mt-2 text-sm text-ink-muted">Aula: {lesson.title}</p>
                 )}
 
                 {material.description && material.description !== 'Conteúdo principal da aula' && (
-                  <p className="mt-3 text-sm leading-6 text-zinc-400">{material.description}</p>
+                  <p className="mt-3 text-sm leading-6 text-ink-muted">{material.description}</p>
                 )}
 
                 <div className="mt-6 flex flex-wrap gap-3">
@@ -283,7 +283,7 @@ export default function BibliotecaPage() {
                       href={material.file_url}
                       target="_blank"
                       rel="noreferrer"
-                      className="rounded-full bg-[#f36b2a] px-5 py-3 text-sm font-bold shadow-[0_0_20px_rgba(243,107,42,0.25)] hover:bg-[#ff6a24]"
+                      className="rounded-full bg-brand px-5 py-3 text-sm font-bold shadow-sm hover:bg-brand-strong text-white"
                     >
                       Abrir material
                     </a>
@@ -292,7 +292,7 @@ export default function BibliotecaPage() {
                   {course?.slug && lesson?.id && (
                     <a
                       href={`/cursos/${course.slug}/aulas/${lesson.id}`}
-                      className="rounded-full border border-[#2d3a52] bg-white/5 px-5 py-3 text-sm font-bold text-zinc-300 hover:border-[#f36b2a] hover:text-white"
+                      className="rounded-full border border-line bg-surface-muted px-5 py-3 text-sm font-bold text-ink-soft hover:border-brand hover:text-brand"
                     >
                       Ver aula
                     </a>

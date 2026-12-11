@@ -1,4 +1,4 @@
-FACULDADE NACAR LMS - V3.0 BLINDAGEM DE SEGURANCA
+FACULDADE NACAR LMS - V3.0 (SEGURANCA + LAYOUT GRUPO NACAR + NOVAS FUNCOES)
 
 O QUE MUDOU
 - Funcionario nao consegue mais alterar o proprio perfil (role, loja, situacao).
@@ -14,14 +14,40 @@ O QUE MUDOU
 - Dependencias fixadas (sem "latest"). Removido @supabase/auth-helpers-nextjs (nao era usado).
 - APIs nao expoem mais mensagens internas do banco.
 
+LAYOUT (padrao Grupo Nacar)
+- Tema claro, Azul Nacar (#27408D) dominante e laranja (#F18827) de destaque.
+- Logo oficial em public/logo-grupo-nacar.png (menu, login e certificado).
+- Menu lateral azul com icones, sino de notificacoes, fonte Inter (instalada
+  pelo npm, nao depende do Google Fonts).
+- Cores centralizadas em app/globals.css (@theme). Para ajustar a paleta,
+  mude so ali.
+- Componentes reutilizaveis em components/ui.tsx.
+
+NOVAS FUNCOES
+- Home do aluno (/): continue de onde parou, trilha obrigatoria, prazos,
+  pendencias, provas liberadas e avisos.
+- Relatorios executivos (/admin/relatorios): indicadores por loja, cargo,
+  grupo e curso, ranking, prazos vencidos e exportacao CSV (abre no Excel).
+- Validacao publica de certificado (/validar): qualquer pessoa confere
+  nome, curso e data pelo codigo de 12 caracteres impresso no certificado.
+- Notificacoes: aviso automatico quando um curso e liberado, alerta de
+  prazo (7 dias antes / vencido) e avisos enviados em /admin/avisos.
+- Prazos: campo "Prazo para concluir" em /admin/matriculas e "Prazo (dias)"
+  nas trilhas.
+- Correcao: reaplicar uma trilha NAO zera mais o progresso de quem ja
+  concluiu (antes zerava).
+
 ORDEM CORRETA (igual a v2.0)
 1) npm.cmd install   (atualiza o package-lock com as versoes fixas)
 2) npm.cmd run build
 3) git add . / git commit / git push (branch v3.0-seguranca -> merge na main)
 4) Aguarde o deploy da Vercel.
 5) Rode supabase/v3.0_security_hardening.sql no SQL Editor do Supabase.
+6) Rode supabase/v3.1_experiencia_relatorios.sql no SQL Editor.
    ATENCAO: entre os passos 4 e 5 a tela de prova fica indisponivel
    (ela ja usa as funcoes novas). Faca fora do horario de uso.
+   As outras telas funcionam antes do SQL (prazos e avisos so aparecem
+   depois do v3.1).
 
 TESTES
 [ ] Admin entra em /admin e ve as perguntas em /admin/provas/.../perguntas
@@ -30,6 +56,11 @@ TESTES
 [ ] Gestor tenta criar um admin -> deve ser recusado
 [ ] Gestor tenta redefinir a senha de um admin -> deve ser recusado
 [ ] Video do YouTube/Vimeo e PDF de aula abrem normalmente
+[ ] Certificado mostra o codigo e /validar/CODIGO confirma (sem login)
+[ ] Matricula nova com prazo gera notificacao no sino do colaborador
+[ ] /admin/avisos envia aviso geral
+[ ] /admin/relatorios exporta CSV e abre no Excel
+[ ] Celular: menu, home e prova
 
 RECOMENDACAO (manual, no painel do Supabase)
 - Storage > buckets: se estiverem marcados como "Public", qualquer pessoa com o

@@ -45,32 +45,32 @@ export default function AdminCoursesPage() {
   }, []);
 
   return (
-    <main className="min-h-screen p-6 text-white md:p-10">
+    <main className="min-h-screen p-6 text-ink md:p-10">
       <div className="mx-auto max-w-7xl">
-        <section className="mb-8 rounded-[2rem] border border-[#2d3a52] bg-[#1b2435]/90 p-8 shadow-2xl">
-          <p className="text-sm uppercase tracking-[0.35em] text-[#f36b2a]">
+        <section className="mb-8 rounded-[2rem] border border-line bg-surface p-8 shadow-sm">
+          <p className="text-sm uppercase tracking-[0.35em] text-brand">
             Administração
           </p>
 
-          <h1 className="mt-4 text-4xl font-black md:text-5xl">
+          <h1 className="mt-4 text-4xl font-bold md:text-5xl">
             Gerenciar cursos
           </h1>
 
-          <p className="mt-3 max-w-3xl text-zinc-300">
+          <p className="mt-3 max-w-3xl text-ink-soft">
             Acesse rapidamente as aulas e provas de cada curso cadastrado.
           </p>
 
           <div className="mt-6 flex flex-wrap gap-3">
             <a
               href="/admin"
-              className="rounded-full border border-[#2d3a52] bg-white/5 px-5 py-3 text-sm font-bold text-zinc-300 hover:border-[#f36b2a] hover:text-white"
+              className="rounded-full border border-line bg-surface-muted px-5 py-3 text-sm font-bold text-ink-soft hover:border-brand hover:text-brand"
             >
               Voltar ao admin
             </a>
 
             <a
               href="/admin/novo-curso"
-              className="rounded-full bg-[#f36b2a] px-5 py-3 text-sm font-bold text-white shadow-[0_0_20px_rgba(243,107,42,0.25)] hover:bg-[#ff6a24]"
+              className="rounded-full bg-brand px-5 py-3 text-sm font-bold text-white shadow-sm hover:bg-brand-strong"
             >
               Criar novo curso
             </a>
@@ -78,19 +78,19 @@ export default function AdminCoursesPage() {
         </section>
 
         {loading && (
-          <div className="rounded-3xl border border-[#2d3a52] bg-[#1b2435]/80 p-6">
+          <div className="rounded-3xl border border-line bg-surface p-6">
             Carregando cursos...
           </div>
         )}
 
         {errorMessage && (
-          <div className="rounded-3xl border border-red-500/40 bg-red-500/10 p-6 text-red-200">
+          <div className="rounded-3xl border border-red-200 bg-red-50 p-6 text-red-700">
             Erro ao buscar cursos: {errorMessage}
           </div>
         )}
 
         {!loading && !errorMessage && courses.length === 0 && (
-          <div className="rounded-3xl border border-[#f36b2a]/30 bg-[#f36b2a]/10 p-6 text-[#ffb088]">
+          <div className="rounded-3xl border border-accent/40 bg-accent-soft p-6 text-accent-ink">
             Nenhum curso cadastrado ainda.
           </div>
         )}
@@ -100,12 +100,12 @@ export default function AdminCoursesPage() {
             {courses.map((course) => (
               <article
                 key={course.id}
-                className="rounded-3xl border border-[#2d3a52] bg-[#1b2435]/80 p-6 shadow-xl"
+                className="rounded-3xl border border-line bg-surface p-6 shadow-xl"
               >
                 <div className="flex items-start justify-between gap-4">
                   <div>
-                    <h2 className="text-2xl font-black">{course.title}</h2>
-                    <p className="mt-2 text-sm text-zinc-400">
+                    <h2 className="text-2xl font-bold">{course.title}</h2>
+                    <p className="mt-2 text-sm text-ink-muted">
                       Status: {course.status === 'published' ? 'Publicado' : course.status}
                     </p>
                   </div>
@@ -114,21 +114,21 @@ export default function AdminCoursesPage() {
                 <div className="mt-6 flex flex-wrap gap-3">
                   <a
                     href={`/cursos/${course.slug}`}
-                    className="rounded-full bg-[#f36b2a] px-5 py-3 text-sm font-bold text-white hover:bg-[#ff6a24]"
+                    className="rounded-full bg-brand px-5 py-3 text-sm font-bold text-white hover:bg-brand-strong"
                   >
                     Ver curso
                   </a>
 
                   <a
                     href={`/admin/cursos/${course.id}/aulas`}
-                    className="rounded-full border border-[#2d3a52] bg-white/5 px-5 py-3 text-sm font-bold text-zinc-300 hover:border-[#f36b2a] hover:text-white"
+                    className="rounded-full border border-line bg-surface-muted px-5 py-3 text-sm font-bold text-ink-soft hover:border-brand hover:text-brand"
                   >
                     Gerenciar aulas
                   </a>
 
                   <a
                     href={`/admin/cursos/${course.id}/prova`}
-                    className="rounded-full border border-[#2d3a52] bg-white/5 px-5 py-3 text-sm font-bold text-zinc-300 hover:border-[#f36b2a] hover:text-white"
+                    className="rounded-full border border-line bg-surface-muted px-5 py-3 text-sm font-bold text-ink-soft hover:border-brand hover:text-brand"
                   >
                     Gerenciar prova
                   </a>

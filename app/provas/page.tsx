@@ -86,40 +86,40 @@ export default function ProvasPage() {
   }, []);
 
   return (
-    <main className="min-h-screen p-6 text-white md:p-10">
+    <main className="min-h-screen p-6 text-ink md:p-10">
       <div className="mx-auto max-w-7xl">
-        <section className="mb-8 rounded-[2rem] border border-[#2d3a52] bg-[#1b2435]/90 p-8 shadow-2xl">
-          <p className="text-sm uppercase tracking-[0.35em] text-[#f36b2a]">
+        <section className="mb-8 rounded-[2rem] border border-line bg-surface p-8 shadow-sm">
+          <p className="text-sm uppercase tracking-[0.35em] text-brand">
             Provas e notas
           </p>
 
-          <h1 className="mt-4 text-4xl font-black md:text-5xl">
+          <h1 className="mt-4 text-4xl font-bold md:text-5xl">
             Histórico de avaliações
           </h1>
 
-          <p className="mt-3 max-w-3xl text-zinc-300">
+          <p className="mt-3 max-w-3xl text-ink-soft">
             Consulte as provas realizadas, notas, aprovação e evolução do colaborador.
           </p>
         </section>
 
         {loading && (
-          <div className="rounded-3xl border border-[#2d3a52] bg-[#1b2435]/80 p-6">
+          <div className="rounded-3xl border border-line bg-surface p-6">
             Carregando provas...
           </div>
         )}
 
         {errorMessage && (
-          <div className="rounded-3xl border border-red-500/40 bg-red-500/10 p-6 text-red-200">
+          <div className="rounded-3xl border border-red-200 bg-red-50 p-6 text-red-700">
             Erro ao buscar provas: {errorMessage}
           </div>
         )}
 
         {!loading && !errorMessage && attempts.length === 0 && (
-          <div className="rounded-3xl border border-[#f36b2a]/30 bg-[#f36b2a]/10 p-6">
-            <p className="text-lg font-black text-[#ffb088]">
+          <div className="rounded-3xl border border-accent/40 bg-accent-soft p-6">
+            <p className="text-lg font-bold text-accent-ink">
               Nenhuma prova realizada ainda.
             </p>
-            <p className="mt-2 text-sm text-zinc-300">
+            <p className="mt-2 text-sm text-ink-soft">
               Acesse um curso, faça a avaliação e o resultado aparecerá aqui.
             </p>
           </div>
@@ -127,9 +127,9 @@ export default function ProvasPage() {
 
         {!loading && !errorMessage && attempts.length > 0 && (
           <>
-            <div className="mb-5 rounded-2xl border border-[#2d3a52] bg-[#080c18]/70 p-4 text-sm text-zinc-300">
+            <div className="mb-5 rounded-2xl border border-line bg-surface-muted p-4 text-sm text-ink-soft">
               Total de avaliações realizadas:{' '}
-              <strong className="text-[#f36b2a]">{attempts.length}</strong>
+              <strong className="text-brand">{attempts.length}</strong>
             </div>
 
             <div className="grid gap-5">
@@ -141,29 +141,29 @@ export default function ProvasPage() {
                 return (
                   <article
                     key={attempt.id}
-                    className="rounded-3xl border border-[#2d3a52] bg-[#1b2435]/80 p-6 shadow-xl"
+                    className="rounded-3xl border border-line bg-surface p-6 shadow-xl"
                   >
                     <div className="flex flex-col justify-between gap-5 md:flex-row md:items-center">
                       <div>
                         <span
                           className={`rounded-full border px-3 py-1 text-xs font-bold ${
                             approved
-                              ? 'border-green-500/40 bg-green-500/10 text-green-200'
-                              : 'border-red-500/40 bg-red-500/10 text-red-200'
+                              ? 'border-green-200 bg-green-50 text-green-800'
+                              : 'border-red-200 bg-red-50 text-red-700'
                           }`}
                         >
                           {approved ? 'Aprovado' : 'Reprovado'}
                         </span>
 
-                        <h2 className="mt-4 text-2xl font-black">
+                        <h2 className="mt-4 text-2xl font-bold">
                           {exam?.title || 'Prova sem título'}
                         </h2>
 
-                        <p className="mt-2 text-sm text-zinc-400">
+                        <p className="mt-2 text-sm text-ink-muted">
                           Curso: {course?.title || 'Sem curso'}
                         </p>
 
-                        <p className="mt-1 text-sm text-zinc-500">
+                        <p className="mt-1 text-sm text-ink-muted">
                           Realizada em:{' '}
                           {attempt.finished_at
                             ? new Date(attempt.finished_at).toLocaleString('pt-BR')
@@ -171,12 +171,12 @@ export default function ProvasPage() {
                         </p>
                       </div>
 
-                      <div className="rounded-3xl border border-[#2d3a52] bg-[#080c18]/70 p-5 text-center">
-                        <p className="text-sm text-zinc-400">Nota</p>
-                        <p className="mt-1 text-4xl font-black text-[#f36b2a]">
+                      <div className="rounded-3xl border border-line bg-surface-muted p-5 text-center">
+                        <p className="text-sm text-ink-muted">Nota</p>
+                        <p className="mt-1 text-4xl font-bold text-brand">
                           {attempt.score || 0}%
                         </p>
-                        <p className="mt-1 text-xs text-zinc-500">
+                        <p className="mt-1 text-xs text-ink-muted">
                           Mínima: {exam?.minimum_score || 80}%
                         </p>
                       </div>
@@ -185,7 +185,7 @@ export default function ProvasPage() {
                     {course?.slug && (
                       <a
                         href={`/cursos/${course.slug}`}
-                        className="mt-5 inline-block rounded-full bg-[#f36b2a] px-5 py-3 text-sm font-bold shadow-[0_0_20px_rgba(243,107,42,0.25)] hover:bg-[#ff6a24]"
+                        className="mt-5 inline-block rounded-full bg-brand px-5 py-3 text-sm font-bold shadow-sm hover:bg-brand-strong text-white"
                       >
                         Voltar para o curso
                       </a>

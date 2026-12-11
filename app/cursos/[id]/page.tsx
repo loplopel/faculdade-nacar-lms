@@ -263,8 +263,8 @@ export default function CourseDetailPage() {
 
   if (loading) {
     return (
-      <main className="min-h-screen p-6 text-white md:p-10">
-        <div className="rounded-3xl border border-[#2d3a52] bg-[#1b2435]/80 p-6">
+      <main className="min-h-screen p-6 text-ink md:p-10">
+        <div className="rounded-3xl border border-line bg-surface p-6">
           Carregando curso...
         </div>
       </main>
@@ -273,8 +273,8 @@ export default function CourseDetailPage() {
 
   if (errorMessage || !course) {
     return (
-      <main className="min-h-screen p-6 text-white md:p-10">
-        <div className="rounded-3xl border border-red-500/40 bg-red-500/10 p-6 text-red-200">
+      <main className="min-h-screen p-6 text-ink md:p-10">
+        <div className="rounded-3xl border border-red-200 bg-red-50 p-6 text-red-700">
           Curso não encontrado: {errorMessage}
         </div>
       </main>
@@ -283,16 +283,16 @@ export default function CourseDetailPage() {
 
   if (accessDenied) {
     return (
-      <main className="min-h-screen p-6 text-white md:p-10">
-        <div className="mx-auto max-w-4xl rounded-[2rem] border border-[#f36b2a]/40 bg-[#f36b2a]/10 p-8 text-[#ffb088]">
+      <main className="min-h-screen p-6 text-ink md:p-10">
+        <div className="mx-auto max-w-4xl rounded-[2rem] border border-accent/50 bg-accent-soft p-8 text-accent-ink">
           <p className="text-sm uppercase tracking-[0.35em]">Acesso não liberado</p>
-          <h1 className="mt-4 text-3xl font-black text-white">Você ainda não está matriculado neste curso.</h1>
-          <p className="mt-3 text-sm leading-6 text-zinc-300">
+          <h1 className="mt-4 text-3xl font-bold text-ink">Você ainda não está matriculado neste curso.</h1>
+          <p className="mt-3 text-sm leading-6 text-ink-soft">
             Peça para um administrador liberar sua matrícula em Administração &gt; Matrículas e acessos.
           </p>
           <a
             href="/cursos"
-            className="mt-6 inline-block rounded-full bg-[#f36b2a] px-5 py-3 text-sm font-bold text-white hover:bg-[#ff6a24]"
+            className="mt-6 inline-block rounded-full bg-brand px-5 py-3 text-sm font-bold text-white hover:bg-brand-strong"
           >
             Voltar para meus cursos
           </a>
@@ -308,51 +308,51 @@ export default function CourseDetailPage() {
   const isAdminView = canSeeAllCourses(currentProfile);
 
   return (
-    <main className="min-h-screen p-6 text-white md:p-10">
+    <main className="min-h-screen p-6 text-ink md:p-10">
       <div className="mx-auto max-w-7xl">
-        <section className="mb-8 rounded-[2rem] border border-[#2d3a52] bg-[#1b2435]/90 p-8 shadow-2xl">
+        <section className="mb-8 rounded-[2rem] border border-line bg-surface p-8 shadow-sm">
           <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-center">
             <div>
-              <span className="rounded-full border border-[#f36b2a]/30 bg-[#f36b2a]/10 px-3 py-1 text-xs font-bold text-[#ffb088]">
+              <span className="rounded-full border border-accent/40 bg-accent-soft px-3 py-1 text-xs font-bold text-accent-ink">
                 {getCategoryName(course)}
               </span>
 
-              <h1 className="mt-5 text-4xl font-black md:text-5xl">
+              <h1 className="mt-5 text-4xl font-bold md:text-5xl">
                 {course.title}
               </h1>
 
-              <p className="mt-4 max-w-3xl text-base leading-7 text-zinc-300">
+              <p className="mt-4 max-w-3xl text-base leading-7 text-ink-soft">
                 {course.description || 'Sem descrição cadastrada.'}
               </p>
 
-              <div className="mt-6 flex flex-wrap gap-3 text-sm text-zinc-300">
-                <span className="rounded-full bg-[#080c18]/70 px-4 py-2">
+              <div className="mt-6 flex flex-wrap gap-3 text-sm text-ink-soft">
+                <span className="rounded-full bg-surface-muted px-4 py-2">
                   {course.is_required ? 'Obrigatório' : 'Opcional'}
                 </span>
 
-                <span className="rounded-full bg-[#080c18]/70 px-4 py-2">
+                <span className="rounded-full bg-surface-muted px-4 py-2">
                   {lessons.length} aulas
                 </span>
 
-                <span className="rounded-full bg-[#080c18]/70 px-4 py-2">
+                <span className="rounded-full bg-surface-muted px-4 py-2">
                   Nota mínima: {course.minimum_score || 80}%
                 </span>
 
-                <span className="rounded-full bg-[#080c18]/70 px-4 py-2">
+                <span className="rounded-full bg-surface-muted px-4 py-2">
                   {enrollmentLabel(enrollment?.status || null)}
                 </span>
               </div>
             </div>
 
-            <div className="rounded-3xl border border-[#2d3a52] bg-[#080c18]/70 p-6 shadow-xl">
-              <p className="text-sm text-zinc-400">Progresso do curso</p>
-              <p className="mt-2 text-5xl font-black text-[#f36b2a]">
+            <div className="rounded-3xl border border-line bg-surface-muted p-6 shadow-xl">
+              <p className="text-sm text-ink-muted">Progresso do curso</p>
+              <p className="mt-2 text-5xl font-bold text-brand">
                 {progress}%
               </p>
 
-              <div className="mt-5 h-2 rounded-full bg-white/10">
+              <div className="mt-5 h-2 rounded-full bg-brand-soft">
                 <div
-                  className="h-2 rounded-full bg-[#f36b2a] shadow-[0_0_14px_rgba(243,107,42,0.55)]"
+                  className="h-2 rounded-full bg-accent shadow-sm"
                   style={{ width: `${progress}%` }}
                 />
               </div>
@@ -360,7 +360,7 @@ export default function CourseDetailPage() {
               {exam && allLessonsCompleted ? (
                 <a
                   href={`/provas/${exam.id}`}
-                  className="mt-6 block rounded-full bg-[#f36b2a] px-5 py-3 text-center text-sm font-bold shadow-[0_0_20px_rgba(243,107,42,0.25)] hover:bg-[#ff6a24]"
+                  className="mt-6 block rounded-full bg-brand px-5 py-3 text-center text-sm font-bold shadow-sm hover:bg-brand-strong text-white"
                 >
                   Fazer prova
                 </a>
@@ -368,7 +368,7 @@ export default function CourseDetailPage() {
                 <button
                   type="button"
                   disabled
-                  className="mt-6 block w-full cursor-not-allowed rounded-full bg-zinc-700 px-5 py-3 text-center text-sm font-bold text-zinc-400"
+                  className="mt-6 block w-full cursor-not-allowed rounded-full bg-line px-5 py-3 text-center text-sm font-bold text-ink-muted"
                 >
                   Conclua todas as aulas para liberar a prova
                 </button>
@@ -376,7 +376,7 @@ export default function CourseDetailPage() {
                 <button
                   type="button"
                   disabled
-                  className="mt-6 block w-full cursor-not-allowed rounded-full bg-zinc-700 px-5 py-3 text-center text-sm font-bold text-zinc-400"
+                  className="mt-6 block w-full cursor-not-allowed rounded-full bg-line px-5 py-3 text-center text-sm font-bold text-ink-muted"
                 >
                   Prova não cadastrada
                 </button>
@@ -388,19 +388,19 @@ export default function CourseDetailPage() {
         <div className="grid gap-6 xl:grid-cols-3">
           <section className="xl:col-span-2">
             <div className="mb-4">
-              <h2 className="text-2xl font-black">Aulas do curso</h2>
-              <p className="mt-1 text-sm text-zinc-400">
+              <h2 className="text-2xl font-bold">Aulas do curso</h2>
+              <p className="mt-1 text-sm text-ink-muted">
                 Conteúdos liberados para este treinamento.
               </p>
             </div>
 
             <div className="space-y-4">
               {lessons.length === 0 && (
-                <div className="rounded-3xl border border-[#f36b2a]/30 bg-[#f36b2a]/10 p-6">
-                  <p className="text-lg font-black text-[#ffb088]">
+                <div className="rounded-3xl border border-accent/40 bg-accent-soft p-6">
+                  <p className="text-lg font-bold text-accent-ink">
                     Nenhuma aula cadastrada ainda.
                   </p>
-                  <p className="mt-2 text-sm text-zinc-300">
+                  <p className="mt-2 text-sm text-ink-soft">
                     Vá em Gerenciar aulas para adicionar o primeiro conteúdo.
                   </p>
                 </div>
@@ -409,32 +409,32 @@ export default function CourseDetailPage() {
               {lessons.map((lesson) => (
                 <article
                   key={lesson.id}
-                  className="rounded-3xl border border-[#2d3a52] bg-[#1b2435]/80 p-5 shadow-xl transition hover:border-[#f36b2a]/60"
+                  className="rounded-3xl border border-line bg-surface p-5 shadow-xl transition hover:border-brand/60"
                 >
                   <div className="flex flex-col justify-between gap-5 md:flex-row md:items-center">
                     <div>
-                      <p className="text-xs font-bold uppercase tracking-[0.25em] text-[#f36b2a]">
+                      <p className="text-xs font-bold uppercase tracking-[0.25em] text-brand">
                         Aula {lesson.order_index}
                       </p>
 
-                      <h3 className="mt-3 text-xl font-black">
+                      <h3 className="mt-3 text-xl font-bold">
                         {lesson.title}
                       </h3>
 
-                      <p className="mt-2 text-sm text-zinc-400">
+                      <p className="mt-2 text-sm text-ink-muted">
                         {lesson.content_type} • {lesson.duration_minutes || 0}{' '}
                         min
                       </p>
 
                       {lesson.description && (
-                        <p className="mt-3 max-w-2xl text-sm leading-6 text-zinc-400">
+                        <p className="mt-3 max-w-2xl text-sm leading-6 text-ink-muted">
                           {lesson.description}
                         </p>
                       )}
                     </div>
 
                     <div className="flex items-center gap-3">
-                      <span className="rounded-full border border-[#2d3a52] bg-[#080c18]/70 px-4 py-2 text-xs font-bold text-zinc-300">
+                      <span className="rounded-full border border-line bg-surface-muted px-4 py-2 text-xs font-bold text-ink-soft">
                         {completedLessonIds.includes(lesson.id)
                           ? 'Concluída'
                           : 'Disponível'}
@@ -442,7 +442,7 @@ export default function CourseDetailPage() {
 
                       <a
                         href={`/cursos/${course.slug}/aulas/${lesson.id}`}
-                        className="rounded-full bg-[#f36b2a] px-5 py-3 text-sm font-bold shadow-[0_0_20px_rgba(243,107,42,0.25)] hover:bg-[#ff6a24]"
+                        className="rounded-full bg-brand px-5 py-3 text-sm font-bold shadow-sm hover:bg-brand-strong text-white"
                       >
                         Abrir aula
                       </a>
@@ -453,41 +453,41 @@ export default function CourseDetailPage() {
             </div>
           </section>
 
-          <aside className="rounded-3xl border border-[#2d3a52] bg-[#1b2435]/80 p-6 shadow-xl">
-            <h2 className="text-2xl font-black">Resumo do curso</h2>
+          <aside className="rounded-3xl border border-line bg-surface p-6 shadow-xl">
+            <h2 className="text-2xl font-bold">Resumo do curso</h2>
 
             <div className="mt-5 space-y-4">
-              <div className="rounded-2xl border border-[#2d3a52] bg-[#080c18]/60 p-4">
-                <p className="text-sm text-zinc-400">Total de aulas</p>
-                <p className="mt-1 text-3xl font-black text-[#f36b2a]">
+              <div className="rounded-2xl border border-line bg-surface-muted p-4">
+                <p className="text-sm text-ink-muted">Total de aulas</p>
+                <p className="mt-1 text-3xl font-bold text-brand">
                   {lessons.length}
                 </p>
               </div>
 
-              <div className="rounded-2xl border border-[#2d3a52] bg-[#080c18]/60 p-4">
-                <p className="text-sm text-zinc-400">Aulas concluídas</p>
-                <p className="mt-1 text-3xl font-black text-[#f36b2a]">
+              <div className="rounded-2xl border border-line bg-surface-muted p-4">
+                <p className="text-sm text-ink-muted">Aulas concluídas</p>
+                <p className="mt-1 text-3xl font-bold text-brand">
                   {completedLessons}
                 </p>
               </div>
 
-              <div className="rounded-2xl border border-[#2d3a52] bg-[#080c18]/60 p-4">
-                <p className="text-sm text-zinc-400">Nota mínima</p>
-                <p className="mt-1 text-3xl font-black text-[#f36b2a]">
+              <div className="rounded-2xl border border-line bg-surface-muted p-4">
+                <p className="text-sm text-ink-muted">Nota mínima</p>
+                <p className="mt-1 text-3xl font-bold text-brand">
                   {course.minimum_score || 80}%
                 </p>
               </div>
             </div>
 
-            <div className="mt-6 rounded-2xl border border-[#f36b2a]/30 bg-[#f36b2a]/10 p-4">
-              <p className="font-bold text-[#ffb088]">Regra de aprovação</p>
-              <p className="mt-2 text-sm leading-6 text-zinc-300">
+            <div className="mt-6 rounded-2xl border border-accent/40 bg-accent-soft p-4">
+              <p className="font-bold text-accent-ink">Regra de aprovação</p>
+              <p className="mt-2 text-sm leading-6 text-ink-soft">
                 Para liberar a prova, o colaborador precisa concluir todas as aulas. Depois, precisa atingir a nota mínima na avaliação.
               </p>
             </div>
 
             {isAdminView && (
-              <div className="mt-5 rounded-2xl border border-[#2d3a52] bg-[#080c18]/60 p-4 text-sm text-zinc-400">
+              <div className="mt-5 rounded-2xl border border-line bg-surface-muted p-4 text-sm text-ink-muted">
                 Visualização administrativa: você pode acessar o curso mesmo sem matrícula.
               </div>
             )}

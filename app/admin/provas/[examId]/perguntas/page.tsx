@@ -199,8 +199,8 @@ export default function AdminExamQuestionsPage() {
 
   if (loading) {
     return (
-      <main className="min-h-screen p-6 text-white md:p-10">
-        <div className="rounded-3xl border border-[#2d3a52] bg-[#1b2435]/80 p-6">
+      <main className="min-h-screen p-6 text-ink md:p-10">
+        <div className="rounded-3xl border border-line bg-surface p-6">
           Carregando perguntas...
         </div>
       </main>
@@ -208,25 +208,25 @@ export default function AdminExamQuestionsPage() {
   }
 
   return (
-    <main className="min-h-screen p-6 text-white md:p-10">
+    <main className="min-h-screen p-6 text-ink md:p-10">
       <div className="mx-auto max-w-7xl">
-        <section className="mb-8 rounded-[2rem] border border-[#2d3a52] bg-[#1b2435]/90 p-8 shadow-2xl">
-          <p className="text-sm uppercase tracking-[0.35em] text-[#f36b2a]">
+        <section className="mb-8 rounded-[2rem] border border-line bg-surface p-8 shadow-sm">
+          <p className="text-sm uppercase tracking-[0.35em] text-brand">
             Banco de perguntas
           </p>
 
-          <h1 className="mt-4 text-4xl font-black md:text-5xl">
+          <h1 className="mt-4 text-4xl font-bold md:text-5xl">
             {exam?.title}
           </h1>
 
-          <p className="mt-3 max-w-3xl text-zinc-300">
+          <p className="mt-3 max-w-3xl text-ink-soft">
             Curso: <strong>{exam?.courses?.[0]?.title || 'Sem curso'}</strong>
           </p>
 
           <div className="mt-6 flex flex-wrap gap-3">
             <a
               href="/cursos"
-              className="rounded-full border border-[#2d3a52] bg-white/5 px-5 py-3 text-sm font-bold text-zinc-300 hover:border-[#f36b2a] hover:text-white"
+              className="rounded-full border border-line bg-surface-muted px-5 py-3 text-sm font-bold text-ink-soft hover:border-brand hover:text-brand"
             >
               Voltar para cursos
             </a>
@@ -234,7 +234,7 @@ export default function AdminExamQuestionsPage() {
             {exam?.courses?.[0]?.slug && (
               <a
                 href={`/cursos/${exam.courses[0].slug}`}
-                className="rounded-full bg-[#f36b2a] px-5 py-3 text-sm font-bold text-white shadow-[0_0_20px_rgba(243,107,42,0.25)] hover:bg-[#ff6a24]"
+                className="rounded-full bg-brand px-5 py-3 text-sm font-bold text-white shadow-sm hover:bg-brand-strong"
               >
                 Ver curso
               </a>
@@ -243,57 +243,57 @@ export default function AdminExamQuestionsPage() {
         </section>
 
         {successMessage && (
-          <div className="mb-6 rounded-3xl border border-green-500/40 bg-green-500/10 p-5 text-green-200">
+          <div className="mb-6 rounded-3xl border border-green-200 bg-green-50 p-5 text-green-800">
             {successMessage}
           </div>
         )}
 
         {errorMessage && (
-          <div className="mb-6 rounded-3xl border border-red-500/40 bg-red-500/10 p-5 text-red-200">
+          <div className="mb-6 rounded-3xl border border-red-200 bg-red-50 p-5 text-red-700">
             {errorMessage}
           </div>
         )}
 
         <div className="grid gap-6 xl:grid-cols-3">
           <section className="xl:col-span-2">
-            <div className="rounded-3xl border border-[#2d3a52] bg-[#1b2435]/80 p-6 shadow-xl">
-              <h2 className="text-2xl font-black">Cadastrar pergunta</h2>
+            <div className="rounded-3xl border border-line bg-surface p-6 shadow-xl">
+              <h2 className="text-2xl font-bold">Cadastrar pergunta</h2>
 
               <div className="mt-6 grid gap-5">
                 <div>
-                  <label className="mb-2 block text-sm font-bold text-zinc-300">
+                  <label className="mb-2 block text-sm font-bold text-ink-soft">
                     Pergunta
                   </label>
                   <textarea
                     value={questionText}
                     onChange={(event) => setQuestionText(event.target.value)}
                     rows={4}
-                    className="w-full rounded-2xl border border-[#2d3a52] bg-[#080c18]/80 px-5 py-4 text-white outline-none placeholder:text-zinc-600 focus:border-[#f36b2a]"
+                    className="w-full rounded-2xl border border-line bg-surface-muted px-5 py-4 text-ink outline-none placeholder:text-ink-faint focus:border-brand focus:ring-2 focus:ring-brand/15"
                     placeholder="Digite a pergunta da prova..."
                   />
                 </div>
 
                 <div className="grid gap-5 md:grid-cols-2">
                   <div>
-                    <label className="mb-2 block text-sm font-bold text-zinc-300">
+                    <label className="mb-2 block text-sm font-bold text-ink-soft">
                       Pontuação
                     </label>
                     <input
                       value={points}
                       onChange={(event) => setPoints(event.target.value)}
-                      className="w-full rounded-2xl border border-[#2d3a52] bg-[#080c18]/80 px-5 py-4 text-white outline-none placeholder:text-zinc-600 focus:border-[#f36b2a]"
+                      className="w-full rounded-2xl border border-line bg-surface-muted px-5 py-4 text-ink outline-none placeholder:text-ink-faint focus:border-brand focus:ring-2 focus:ring-brand/15"
                       placeholder="1"
                     />
                   </div>
 
                   <div>
-                    <label className="mb-2 block text-sm font-bold text-zinc-300">
+                    <label className="mb-2 block text-sm font-bold text-ink-soft">
                       Ordem
                     </label>
                     <input
                       value={orderIndex}
                       onChange={(event) => setOrderIndex(event.target.value)}
-                      className="w-full rounded-2xl border border-[#2d3a52] bg-[#080c18]/80 px-5 py-4 text-white outline-none placeholder:text-zinc-600 focus:border-[#f36b2a]"
+                      className="w-full rounded-2xl border border-line bg-surface-muted px-5 py-4 text-ink outline-none placeholder:text-ink-faint focus:border-brand focus:ring-2 focus:ring-brand/15"
                       placeholder="1"
                     />
                   </div>
@@ -301,58 +301,58 @@ export default function AdminExamQuestionsPage() {
 
                 <div className="grid gap-5 md:grid-cols-2">
                   <div>
-                    <label className="mb-2 block text-sm font-bold text-zinc-300">
+                    <label className="mb-2 block text-sm font-bold text-ink-soft">
                       Alternativa A
                     </label>
                     <input
                       value={optionA}
                       onChange={(event) => setOptionA(event.target.value)}
-                      className="w-full rounded-2xl border border-[#2d3a52] bg-[#080c18]/80 px-5 py-4 text-white outline-none placeholder:text-zinc-600 focus:border-[#f36b2a]"
+                      className="w-full rounded-2xl border border-line bg-surface-muted px-5 py-4 text-ink outline-none placeholder:text-ink-faint focus:border-brand focus:ring-2 focus:ring-brand/15"
                     />
                   </div>
 
                   <div>
-                    <label className="mb-2 block text-sm font-bold text-zinc-300">
+                    <label className="mb-2 block text-sm font-bold text-ink-soft">
                       Alternativa B
                     </label>
                     <input
                       value={optionB}
                       onChange={(event) => setOptionB(event.target.value)}
-                      className="w-full rounded-2xl border border-[#2d3a52] bg-[#080c18]/80 px-5 py-4 text-white outline-none placeholder:text-zinc-600 focus:border-[#f36b2a]"
+                      className="w-full rounded-2xl border border-line bg-surface-muted px-5 py-4 text-ink outline-none placeholder:text-ink-faint focus:border-brand focus:ring-2 focus:ring-brand/15"
                     />
                   </div>
 
                   <div>
-                    <label className="mb-2 block text-sm font-bold text-zinc-300">
+                    <label className="mb-2 block text-sm font-bold text-ink-soft">
                       Alternativa C
                     </label>
                     <input
                       value={optionC}
                       onChange={(event) => setOptionC(event.target.value)}
-                      className="w-full rounded-2xl border border-[#2d3a52] bg-[#080c18]/80 px-5 py-4 text-white outline-none placeholder:text-zinc-600 focus:border-[#f36b2a]"
+                      className="w-full rounded-2xl border border-line bg-surface-muted px-5 py-4 text-ink outline-none placeholder:text-ink-faint focus:border-brand focus:ring-2 focus:ring-brand/15"
                     />
                   </div>
 
                   <div>
-                    <label className="mb-2 block text-sm font-bold text-zinc-300">
+                    <label className="mb-2 block text-sm font-bold text-ink-soft">
                       Alternativa D
                     </label>
                     <input
                       value={optionD}
                       onChange={(event) => setOptionD(event.target.value)}
-                      className="w-full rounded-2xl border border-[#2d3a52] bg-[#080c18]/80 px-5 py-4 text-white outline-none placeholder:text-zinc-600 focus:border-[#f36b2a]"
+                      className="w-full rounded-2xl border border-line bg-surface-muted px-5 py-4 text-ink outline-none placeholder:text-ink-faint focus:border-brand focus:ring-2 focus:ring-brand/15"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="mb-2 block text-sm font-bold text-zinc-300">
+                  <label className="mb-2 block text-sm font-bold text-ink-soft">
                     Resposta correta
                   </label>
                   <select
                     value={correctOption}
                     onChange={(event) => setCorrectOption(event.target.value)}
-                    className="w-full rounded-2xl border border-[#2d3a52] bg-[#080c18]/80 px-5 py-4 text-white outline-none focus:border-[#f36b2a]"
+                    className="w-full rounded-2xl border border-line bg-surface-muted px-5 py-4 text-ink outline-none focus:border-brand focus:ring-2 focus:ring-brand/15"
                   >
                     <option value="A">Alternativa A</option>
                     <option value="B">Alternativa B</option>
@@ -365,7 +365,7 @@ export default function AdminExamQuestionsPage() {
                   type="button"
                   onClick={handleSaveQuestion}
                   disabled={saving}
-                  className="rounded-2xl bg-[#f36b2a] px-5 py-4 text-lg font-black text-white shadow-[0_0_28px_rgba(243,107,42,0.35)] hover:bg-[#ff6a24] disabled:cursor-not-allowed disabled:opacity-60"
+                  className="rounded-2xl bg-brand px-5 py-4 text-lg font-bold text-white shadow-sm hover:bg-brand-strong disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {saving ? 'Salvando...' : 'Salvar pergunta'}
                 </button>
@@ -373,16 +373,16 @@ export default function AdminExamQuestionsPage() {
             </div>
           </section>
 
-          <aside className="rounded-3xl border border-[#2d3a52] bg-[#1b2435]/80 p-6 shadow-xl">
-            <h2 className="text-2xl font-black">Perguntas cadastradas</h2>
+          <aside className="rounded-3xl border border-line bg-surface p-6 shadow-xl">
+            <h2 className="text-2xl font-bold">Perguntas cadastradas</h2>
 
-            <p className="mt-2 text-sm text-zinc-400">
+            <p className="mt-2 text-sm text-ink-muted">
               Total de perguntas: {questions.length}
             </p>
 
             <div className="mt-5 space-y-4">
               {questions.length === 0 && (
-                <div className="rounded-2xl border border-[#f36b2a]/30 bg-[#f36b2a]/10 p-4 text-sm text-zinc-300">
+                <div className="rounded-2xl border border-accent/40 bg-accent-soft p-4 text-sm text-ink-soft">
                   Nenhuma pergunta cadastrada ainda.
                 </div>
               )}
@@ -390,15 +390,15 @@ export default function AdminExamQuestionsPage() {
               {questions.map((question) => (
                 <article
                   key={question.id}
-                  className="rounded-2xl border border-[#2d3a52] bg-[#080c18]/60 p-4"
+                  className="rounded-2xl border border-line bg-surface-muted p-4"
                 >
-                  <p className="text-xs font-bold uppercase tracking-[0.25em] text-[#f36b2a]">
+                  <p className="text-xs font-bold uppercase tracking-[0.25em] text-brand">
                     Pergunta {question.order_index}
                   </p>
 
-                  <h3 className="mt-3 font-black">{question.question_text}</h3>
+                  <h3 className="mt-3 font-bold">{question.question_text}</h3>
 
-                  <p className="mt-2 text-xs text-zinc-400">
+                  <p className="mt-2 text-xs text-ink-muted">
                     Pontos: {question.points || 1}
                   </p>
 
@@ -408,8 +408,8 @@ export default function AdminExamQuestionsPage() {
                         key={option.id}
                         className={`rounded-xl border px-3 py-2 text-sm ${
                           option.is_correct
-                            ? 'border-green-500/40 bg-green-500/10 text-green-200'
-                            : 'border-[#2d3a52] bg-[#111827] text-zinc-300'
+                            ? 'border-green-200 bg-green-50 text-green-800'
+                            : 'border-line bg-surface-muted text-ink-soft'
                         }`}
                       >
                         {option.option_text}

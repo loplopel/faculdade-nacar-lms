@@ -341,7 +341,7 @@ export default function LessonDetailPage() {
 
     if (!url && type !== 'text') {
       return (
-        <div className="rounded-3xl border border-dashed border-[#2d3a52] bg-[#080c18]/70 p-6 text-zinc-400">
+        <div className="rounded-3xl border border-dashed border-line bg-surface-muted p-6 text-ink-muted">
           Esta aula ainda não possui link de conteúdo cadastrado.
         </div>
       );
@@ -350,7 +350,7 @@ export default function LessonDetailPage() {
     if (type === 'video' && youtubeId) {
       return (
         <div className="space-y-4">
-          <div className="overflow-hidden rounded-[2rem] border border-[#2d3a52] bg-black shadow-2xl">
+          <div className="overflow-hidden rounded-[2rem] border border-line bg-black shadow-sm">
             <iframe
               src={`https://www.youtube.com/embed/${youtubeId}`}
               title={lesson.title}
@@ -368,7 +368,7 @@ export default function LessonDetailPage() {
     if (type === 'video' && vimeoId) {
       return (
         <div className="space-y-4">
-          <div className="overflow-hidden rounded-[2rem] border border-[#2d3a52] bg-black shadow-2xl">
+          <div className="overflow-hidden rounded-[2rem] border border-line bg-black shadow-sm">
             <iframe
               src={`https://player.vimeo.com/video/${vimeoId}`}
               title={lesson.title}
@@ -386,7 +386,7 @@ export default function LessonDetailPage() {
     if ((type === 'video' || isVideoUrl(url)) && url) {
       return (
         <div className="space-y-4">
-          <div className="overflow-hidden rounded-[2rem] border border-[#2d3a52] bg-black shadow-2xl">
+          <div className="overflow-hidden rounded-[2rem] border border-line bg-black shadow-sm">
             <video
               key={url}
               controls
@@ -399,9 +399,9 @@ export default function LessonDetailPage() {
             </video>
           </div>
 
-          <div className="rounded-3xl border border-[#2d3a52] bg-[#080c18]/70 p-5">
-            <p className="text-sm font-bold text-zinc-200">Orientação técnica</p>
-            <p className="mt-2 text-sm leading-6 text-zinc-400">
+          <div className="rounded-3xl border border-line bg-surface-muted p-5">
+            <p className="text-sm font-bold text-ink">Orientação técnica</p>
+            <p className="mt-2 text-sm leading-6 text-ink-muted">
               Se o vídeo abrir em nova aba, mas não tocar no player, converta o
               arquivo para MP4 com vídeo H.264 e áudio AAC. Esse é o formato mais
               compatível para navegador.
@@ -418,7 +418,7 @@ export default function LessonDetailPage() {
     if ((type === 'pdf' || isPdfUrl(url)) && url) {
       return (
         <div className="space-y-4">
-          <div className="overflow-hidden rounded-[2rem] border border-[#2d3a52] bg-[#080c18] shadow-2xl">
+          <div className="overflow-hidden rounded-[2rem] border border-line bg-surface-muted shadow-sm">
             <iframe
               src={url}
               className="h-[720px] w-full bg-white"
@@ -434,7 +434,7 @@ export default function LessonDetailPage() {
     if ((type === 'image' || isImageUrl(url)) && url) {
       return (
         <div className="space-y-4">
-          <div className="overflow-hidden rounded-[2rem] border border-[#2d3a52] bg-[#080c18] p-3 shadow-2xl">
+          <div className="overflow-hidden rounded-[2rem] border border-line bg-surface-muted p-3 shadow-sm">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={url}
@@ -450,9 +450,9 @@ export default function LessonDetailPage() {
 
     if (url && isExternalUrl(url)) {
       return (
-        <div className="rounded-[2rem] border border-[#2d3a52] bg-[#080c18]/70 p-6">
-          <p className="text-lg font-black text-white">Conteúdo externo</p>
-          <p className="mt-2 text-sm leading-6 text-zinc-400">
+        <div className="rounded-[2rem] border border-line bg-surface-muted p-6">
+          <p className="text-lg font-bold text-ink">Conteúdo externo</p>
+          <p className="mt-2 text-sm leading-6 text-ink-muted">
             Esta aula possui um material externo. Clique no botão abaixo para
             abrir em nova aba.
           </p>
@@ -465,7 +465,7 @@ export default function LessonDetailPage() {
     }
 
     return (
-      <div className="rounded-3xl border border-dashed border-[#2d3a52] bg-[#080c18]/70 p-6 text-zinc-400">
+      <div className="rounded-3xl border border-dashed border-line bg-surface-muted p-6 text-ink-muted">
         Esta aula usa apenas conteúdo em texto.
       </div>
     );
@@ -474,7 +474,7 @@ export default function LessonDetailPage() {
   function renderMaterials() {
     if (materials.length === 0) {
       return (
-        <div className="rounded-3xl border border-dashed border-[#2d3a52] bg-[#080c18]/60 p-5 text-sm text-zinc-500">
+        <div className="rounded-3xl border border-dashed border-line bg-surface-muted p-5 text-sm text-ink-muted">
           Nenhum material de apoio cadastrado para esta aula.
         </div>
       );
@@ -485,18 +485,18 @@ export default function LessonDetailPage() {
         {materials.map((material) => (
           <article
             key={material.id}
-            className="rounded-3xl border border-[#2d3a52] bg-[#080c18]/70 p-5"
+            className="rounded-3xl border border-line bg-surface-muted p-5"
           >
             <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded-full border border-[#f36b2a]/30 bg-[#f36b2a]/10 px-3 py-1 text-xs font-bold text-[#ffb088]">
+              <span className="rounded-full border border-accent/40 bg-accent-soft px-3 py-1 text-xs font-bold text-accent-ink">
                 {getMaterialLabel(material.file_type)}
               </span>
             </div>
 
-            <h3 className="mt-4 text-lg font-black">{material.title}</h3>
+            <h3 className="mt-4 text-lg font-bold">{material.title}</h3>
 
             {material.description && (
-              <p className="mt-2 text-sm leading-6 text-zinc-400">
+              <p className="mt-2 text-sm leading-6 text-ink-muted">
                 {material.description}
               </p>
             )}
@@ -514,8 +514,8 @@ export default function LessonDetailPage() {
 
   if (loading) {
     return (
-      <main className="min-h-screen p-6 text-white md:p-10">
-        <div className="rounded-3xl border border-[#2d3a52] bg-[#1b2435]/80 p-6">
+      <main className="min-h-screen p-6 text-ink md:p-10">
+        <div className="rounded-3xl border border-line bg-surface p-6">
           Carregando aula...
         </div>
       </main>
@@ -524,8 +524,8 @@ export default function LessonDetailPage() {
 
   if (errorMessage || !course || !lesson) {
     return (
-      <main className="min-h-screen p-6 text-white md:p-10">
-        <div className="rounded-3xl border border-red-500/40 bg-red-500/10 p-6 text-red-200">
+      <main className="min-h-screen p-6 text-ink md:p-10">
+        <div className="rounded-3xl border border-red-200 bg-red-50 p-6 text-red-700">
           {errorMessage || 'Aula não encontrada.'}
         </div>
       </main>
@@ -533,19 +533,19 @@ export default function LessonDetailPage() {
   }
 
   return (
-    <main className="min-h-screen p-6 text-white md:p-10">
+    <main className="min-h-screen p-6 text-ink md:p-10">
       <div className="mx-auto max-w-7xl">
         <div className="mb-6 flex flex-wrap gap-3">
           <a
             href={`/cursos/${course.slug}`}
-            className="rounded-full border border-[#2d3a52] bg-white/5 px-5 py-3 text-sm font-bold text-zinc-300 hover:border-[#f36b2a] hover:text-white"
+            className="rounded-full border border-line bg-surface-muted px-5 py-3 text-sm font-bold text-ink-soft hover:border-brand hover:text-brand"
           >
             Voltar para o curso
           </a>
 
           <a
             href="/cursos"
-            className="rounded-full border border-[#2d3a52] bg-white/5 px-5 py-3 text-sm font-bold text-zinc-300 hover:border-[#f36b2a] hover:text-white"
+            className="rounded-full border border-line bg-surface-muted px-5 py-3 text-sm font-bold text-ink-soft hover:border-brand hover:text-brand"
           >
             Meus cursos
           </a>
@@ -553,42 +553,42 @@ export default function LessonDetailPage() {
 
         <div className="grid gap-8 xl:grid-cols-[1fr_340px]">
           <div>
-            <section className="mb-8 overflow-hidden rounded-[2rem] border border-[#2d3a52] bg-[#1b2435]/90 shadow-2xl">
-              <div className="border-b border-[#2d3a52] bg-[#080c18]/60 p-6 md:p-8">
+            <section className="mb-8 overflow-hidden rounded-[2rem] border border-line bg-surface shadow-sm">
+              <div className="border-b border-line bg-surface-muted p-6 md:p-8">
                 <div className="flex flex-wrap items-center gap-3">
-                  <span className="rounded-full border border-[#f36b2a]/30 bg-[#f36b2a]/10 px-4 py-2 text-xs font-bold uppercase tracking-[0.2em] text-[#ffb088]">
+                  <span className="rounded-full border border-accent/40 bg-accent-soft px-4 py-2 text-xs font-bold uppercase tracking-[0.2em] text-accent-ink">
                     Aula {lesson.order_index}
                   </span>
 
-                  <span className="rounded-full border border-[#2d3a52] bg-[#080c18]/70 px-4 py-2 text-xs font-bold text-zinc-300">
+                  <span className="rounded-full border border-line bg-surface-muted px-4 py-2 text-xs font-bold text-ink-soft">
                     {getContentTypeLabel(lesson.content_type)}
                   </span>
 
-                  <span className="rounded-full border border-[#2d3a52] bg-[#080c18]/70 px-4 py-2 text-xs font-bold text-zinc-300">
+                  <span className="rounded-full border border-line bg-surface-muted px-4 py-2 text-xs font-bold text-ink-soft">
                     {lesson.duration_minutes || 0} min
                   </span>
 
                   <span
                     className={`rounded-full border px-4 py-2 text-xs font-bold ${
                       completed
-                        ? 'border-green-500/40 bg-green-500/10 text-green-300'
-                        : 'border-yellow-500/40 bg-yellow-500/10 text-yellow-200'
+                        ? 'border-green-200 bg-green-50 text-green-700'
+                        : 'border-amber-200 bg-amber-50 text-amber-800'
                     }`}
                   >
                     {completed ? 'Concluída' : 'Pendente'}
                   </span>
                 </div>
 
-                <h1 className="mt-6 text-4xl font-black md:text-5xl">
+                <h1 className="mt-6 text-4xl font-bold md:text-5xl">
                   {lesson.title}
                 </h1>
 
-                <p className="mt-3 text-sm font-bold text-zinc-400">
+                <p className="mt-3 text-sm font-bold text-ink-muted">
                   {course.title}
                 </p>
 
                 {lesson.description && (
-                  <p className="mt-5 max-w-4xl text-base leading-7 text-zinc-300">
+                  <p className="mt-5 max-w-4xl text-base leading-7 text-ink-soft">
                     {lesson.description}
                   </p>
                 )}
@@ -598,38 +598,38 @@ export default function LessonDetailPage() {
             </section>
 
             {lesson.text_content && (
-              <section className="mb-8 rounded-[2rem] border border-[#2d3a52] bg-[#1b2435]/90 p-8 shadow-2xl">
-                <h2 className="text-2xl font-black">Texto da aula</h2>
-                <p className="mt-2 text-sm text-zinc-400">
+              <section className="mb-8 rounded-[2rem] border border-line bg-surface p-8 shadow-sm">
+                <h2 className="text-2xl font-bold">Texto da aula</h2>
+                <p className="mt-2 text-sm text-ink-muted">
                   Leia o conteúdo complementar antes de concluir a aula.
                 </p>
 
-                <div className="mt-6 whitespace-pre-line rounded-3xl border border-[#2d3a52] bg-[#080c18]/60 p-6 text-base leading-8 text-zinc-300">
+                <div className="mt-6 whitespace-pre-line rounded-3xl border border-line bg-surface-muted p-6 text-base leading-8 text-ink-soft">
                   {lesson.text_content}
                 </div>
               </section>
             )}
 
-            <section className="mb-8 rounded-[2rem] border border-[#2d3a52] bg-[#1b2435]/90 p-8 shadow-2xl">
-              <h2 className="text-2xl font-black">Materiais de apoio</h2>
-              <p className="mt-2 text-sm text-zinc-400">
+            <section className="mb-8 rounded-[2rem] border border-line bg-surface p-8 shadow-sm">
+              <h2 className="text-2xl font-bold">Materiais de apoio</h2>
+              <p className="mt-2 text-sm text-ink-muted">
                 Arquivos e links complementares vinculados a esta aula.
               </p>
 
               <div className="mt-6">{renderMaterials()}</div>
             </section>
 
-            <section className="rounded-[2rem] border border-[#2d3a52] bg-[#1b2435]/90 p-8 shadow-2xl">
+            <section className="rounded-[2rem] border border-line bg-surface p-8 shadow-sm">
               <div className="flex flex-col justify-between gap-6 md:flex-row md:items-center">
                 <div>
-                  <h2 className="text-2xl font-black">Concluir aula</h2>
-                  <p className="mt-2 text-sm leading-6 text-zinc-400">
+                  <h2 className="text-2xl font-bold">Concluir aula</h2>
+                  <p className="mt-2 text-sm leading-6 text-ink-muted">
                     Marque esta aula como concluída quando finalizar o conteúdo.
                     O progresso do curso será atualizado automaticamente.
                   </p>
 
                   {progressMessage && (
-                    <p className="mt-4 text-sm font-bold text-[#f36b2a]">
+                    <p className="mt-4 text-sm font-bold text-brand">
                       {progressMessage}
                     </p>
                   )}
@@ -639,7 +639,7 @@ export default function LessonDetailPage() {
                   type="button"
                   onClick={handleCompleteLesson}
                   disabled={savingProgress || completed}
-                  className="rounded-full bg-[#f36b2a] px-6 py-4 text-sm font-black text-white shadow-[0_0_20px_rgba(243,107,42,0.25)] hover:bg-[#ff6a24] disabled:cursor-not-allowed disabled:opacity-60"
+                  className="rounded-full bg-brand px-6 py-4 text-sm font-bold text-white shadow-sm hover:bg-brand-strong disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {completed
                     ? 'Aula concluída'
@@ -652,26 +652,26 @@ export default function LessonDetailPage() {
           </div>
 
           <aside className="space-y-6">
-            <section className="rounded-[2rem] border border-[#2d3a52] bg-[#1b2435]/90 p-6 shadow-2xl xl:sticky xl:top-6">
-              <h2 className="text-xl font-black">Seu progresso</h2>
+            <section className="rounded-[2rem] border border-line bg-surface p-6 shadow-sm xl:sticky xl:top-6">
+              <h2 className="text-xl font-bold">Seu progresso</h2>
 
               <div className="mt-5">
                 <div className="flex items-end justify-between gap-4">
                   <div>
-                    <p className="text-sm text-zinc-400">Curso</p>
-                    <p className="mt-1 text-4xl font-black text-[#f36b2a]">
+                    <p className="text-sm text-ink-muted">Curso</p>
+                    <p className="mt-1 text-4xl font-bold text-brand">
                       {progress}%
                     </p>
                   </div>
 
-                  <p className="text-sm text-zinc-400">
+                  <p className="text-sm text-ink-muted">
                     {completedLessonIds.length}/{lessons.length} aulas
                   </p>
                 </div>
 
-                <div className="mt-4 h-2 rounded-full bg-white/10">
+                <div className="mt-4 h-2 rounded-full bg-brand-soft">
                   <div
-                    className="h-2 rounded-full bg-[#f36b2a] shadow-[0_0_14px_rgba(243,107,42,0.55)]"
+                    className="h-2 rounded-full bg-accent shadow-sm"
                     style={{ width: `${progress}%` }}
                   />
                 </div>
@@ -681,15 +681,15 @@ export default function LessonDetailPage() {
                 {previousLesson ? (
                   <a
                     href={`/cursos/${course.slug}/aulas/${previousLesson.id}`}
-                    className="rounded-2xl border border-[#2d3a52] bg-white/5 px-4 py-3 text-sm font-bold text-zinc-200 hover:border-[#f36b2a]"
+                    className="rounded-2xl border border-line bg-surface-muted px-4 py-3 text-sm font-bold text-ink hover:border-brand"
                   >
                     ← Aula anterior
-                    <span className="mt-1 block text-xs font-normal text-zinc-500">
+                    <span className="mt-1 block text-xs font-normal text-ink-muted">
                       {previousLesson.title}
                     </span>
                   </a>
                 ) : (
-                  <div className="rounded-2xl border border-[#2d3a52] bg-[#080c18]/60 px-4 py-3 text-sm text-zinc-500">
+                  <div className="rounded-2xl border border-line bg-surface-muted px-4 py-3 text-sm text-ink-muted">
                     Esta é a primeira aula.
                   </div>
                 )}
@@ -697,20 +697,20 @@ export default function LessonDetailPage() {
                 {nextLesson ? (
                   <a
                     href={`/cursos/${course.slug}/aulas/${nextLesson.id}`}
-                    className="rounded-2xl bg-[#f36b2a] px-4 py-3 text-sm font-bold text-white hover:bg-[#ff6a24]"
+                    className="rounded-2xl bg-brand px-4 py-3 text-sm font-bold text-white hover:bg-brand-strong"
                   >
                     Próxima aula →
-                    <span className="mt-1 block text-xs font-normal text-white/80">
+                    <span className="mt-1 block text-xs font-normal text-ink-soft">
                       {nextLesson.title}
                     </span>
                   </a>
                 ) : (
                   <a
                     href={`/cursos/${course.slug}`}
-                    className="rounded-2xl bg-[#f36b2a] px-4 py-3 text-sm font-bold text-white hover:bg-[#ff6a24]"
+                    className="rounded-2xl bg-brand px-4 py-3 text-sm font-bold text-white hover:bg-brand-strong"
                   >
                     Voltar ao curso
-                    <span className="mt-1 block text-xs font-normal text-white/80">
+                    <span className="mt-1 block text-xs font-normal text-ink-soft">
                       Conferir prova e certificado
                     </span>
                   </a>
@@ -718,8 +718,8 @@ export default function LessonDetailPage() {
               </div>
             </section>
 
-            <section className="rounded-[2rem] border border-[#2d3a52] bg-[#1b2435]/90 p-6 shadow-2xl">
-              <h2 className="text-xl font-black">Aulas da trilha</h2>
+            <section className="rounded-[2rem] border border-line bg-surface p-6 shadow-sm">
+              <h2 className="text-xl font-bold">Aulas da trilha</h2>
 
               <div className="mt-5 space-y-3">
                 {lessons.map((item) => {
@@ -732,8 +732,8 @@ export default function LessonDetailPage() {
                       href={`/cursos/${course.slug}/aulas/${item.id}`}
                       className={`block rounded-2xl border p-4 text-sm transition ${
                         isCurrent
-                          ? 'border-[#f36b2a] bg-[#f36b2a]/10 text-white'
-                          : 'border-[#2d3a52] bg-[#080c18]/60 text-zinc-300 hover:border-[#f36b2a]/60'
+                          ? 'border-brand bg-accent-soft text-ink'
+                          : 'border-line bg-surface-muted text-ink-soft hover:border-brand/60'
                       }`}
                     >
                       <div className="flex items-center justify-between gap-3">
@@ -744,15 +744,15 @@ export default function LessonDetailPage() {
                         <span
                           className={`rounded-full px-2 py-1 text-[10px] font-bold ${
                             isCompleted
-                              ? 'bg-green-500/10 text-green-300'
-                              : 'bg-white/5 text-zinc-400'
+                              ? 'bg-green-50 text-green-700'
+                              : 'bg-surface-muted text-ink-muted'
                           }`}
                         >
                           {isCompleted ? 'OK' : 'Pendente'}
                         </span>
                       </div>
 
-                      <p className="mt-2 line-clamp-2 text-xs leading-5 text-zinc-400">
+                      <p className="mt-2 line-clamp-2 text-xs leading-5 text-ink-muted">
                         {item.title}
                       </p>
                     </a>
@@ -783,8 +783,8 @@ function ContentAction({
       rel="noreferrer"
       className={`inline-flex rounded-full px-5 py-3 text-sm font-bold transition ${
         primary
-          ? 'bg-[#f36b2a] text-white hover:bg-[#ff6a24]'
-          : 'border border-[#2d3a52] bg-white/5 text-zinc-200 hover:border-[#f36b2a] hover:text-white'
+          ? 'bg-brand text-white hover:bg-brand-strong'
+          : 'border border-line bg-surface-muted text-ink hover:border-brand hover:text-brand'
       }`}
     >
       {label}

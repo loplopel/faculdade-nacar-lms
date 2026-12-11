@@ -496,8 +496,8 @@ export default function AdminUsersPage() {
 
   if (loading) {
     return (
-      <main className="min-h-screen p-6 text-white md:p-10">
-        <div className="rounded-3xl border border-[#2d3a52] bg-[#1b2435]/80 p-6">
+      <main className="min-h-screen p-6 text-ink md:p-10">
+        <div className="rounded-3xl border border-line bg-surface p-6">
           Carregando usuários...
         </div>
       </main>
@@ -511,58 +511,58 @@ export default function AdminUsersPage() {
       : roleOptions.filter((option) => option.value === 'funcionario' || option.value === 'instrutor');
 
   return (
-    <main className="min-h-screen p-6 text-white md:p-10">
+    <main className="min-h-screen p-6 text-ink md:p-10">
       <div className="mx-auto max-w-7xl">
-        <section className="mb-8 rounded-[2rem] border border-[#2d3a52] bg-[#1b2435]/90 p-8 shadow-2xl">
+        <section className="mb-8 rounded-[2rem] border border-line bg-surface p-8 shadow-sm">
           <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-start">
             <div>
-              <p className="text-sm uppercase tracking-[0.35em] text-[#f36b2a]">
+              <p className="text-sm uppercase tracking-[0.35em] text-brand">
                 Administração de usuários
               </p>
-              <h1 className="mt-4 text-4xl font-black md:text-5xl">
+              <h1 className="mt-4 text-4xl font-bold md:text-5xl">
                 Usuários e acessos
               </h1>
-              <p className="mt-4 max-w-3xl text-zinc-300">
+              <p className="mt-4 max-w-3xl text-ink-soft">
                 Crie o login, defina a senha inicial e organize os perfis internos da Faculdade Nacar por cargo, loja,
                 região, perfil de acesso e situação.
               </p>
             </div>
 
-            <div className="rounded-3xl border border-green-500/30 bg-green-500/10 p-5 text-sm leading-6 text-green-100 lg:max-w-md">
-              <strong className="text-white">Novo na v2.2:</strong> o usuário agora é criado diretamente por esta tela,
+            <div className="rounded-3xl border border-green-200 bg-green-50 p-5 text-sm leading-6 text-green-800 lg:max-w-md">
+              <strong className="text-ink">Novo na v2.2:</strong> o usuário agora é criado diretamente por esta tela,
               sem precisar acessar o Supabase. Use uma senha inicial e oriente o colaborador a entrar no LMS.
             </div>
           </div>
         </section>
 
         {successMessage && (
-          <div className="mb-6 rounded-3xl border border-green-500/40 bg-green-500/10 p-5 text-green-200">
+          <div className="mb-6 rounded-3xl border border-green-200 bg-green-50 p-5 text-green-800">
             {successMessage}
           </div>
         )}
 
         {errorMessage && (
-          <div className="mb-6 rounded-3xl border border-red-500/40 bg-red-500/10 p-5 text-red-200">
+          <div className="mb-6 rounded-3xl border border-red-200 bg-red-50 p-5 text-red-700">
             {errorMessage}
           </div>
         )}
 
         {!canManage ? (
-          <section className="rounded-[2rem] border border-red-500/40 bg-red-500/10 p-8 text-red-100">
-            <h2 className="text-2xl font-black">Acesso restrito</h2>
+          <section className="rounded-[2rem] border border-red-200 bg-red-50 p-8 text-red-700">
+            <h2 className="text-2xl font-bold">Acesso restrito</h2>
             <p className="mt-3 text-sm leading-6">
               Esta área está disponível apenas para administradores e gestores.
             </p>
           </section>
         ) : (
           <div className="grid gap-8 xl:grid-cols-[minmax(0,520px)_minmax(0,1fr)]">
-            <section className="rounded-[2rem] border border-[#2d3a52] bg-[#1b2435]/90 p-8 shadow-2xl">
+            <section className="rounded-[2rem] border border-line bg-surface p-8 shadow-sm">
               <div className="mb-6 flex items-start justify-between gap-4">
                 <div>
-                  <h2 className="text-2xl font-black">
+                  <h2 className="text-2xl font-bold">
                     {editingProfileId ? 'Editar usuário' : 'Novo usuário'}
                   </h2>
-                  <p className="mt-2 text-sm leading-6 text-zinc-400">
+                  <p className="mt-2 text-sm leading-6 text-ink-muted">
                     {editingProfileId
                       ? 'Atualize as informações internas do colaborador. Para alterar senha, use o botão na lista.'
                       : 'Crie o login de acesso e o perfil interno do colaborador em uma única etapa.'}
@@ -573,7 +573,7 @@ export default function AdminUsersPage() {
                   <button
                     type="button"
                     onClick={resetForm}
-                    className="rounded-full border border-[#2d3a52] bg-white/5 px-4 py-2 text-xs font-bold text-zinc-300 hover:border-[#f36b2a] hover:text-white"
+                    className="rounded-full border border-line bg-surface-muted px-4 py-2 text-xs font-bold text-ink-soft hover:border-brand hover:text-brand"
                   >
                     Cancelar
                   </button>
@@ -583,21 +583,21 @@ export default function AdminUsersPage() {
               <div className="grid gap-5">
                 <div className="grid gap-5 md:grid-cols-2">
                   <label className="grid gap-2">
-                    <span className="text-sm font-bold text-zinc-300">Nome</span>
+                    <span className="text-sm font-bold text-ink-soft">Nome</span>
                     <input
                       value={fullName}
                       onChange={(event) => setFullName(event.target.value)}
-                      className="rounded-2xl border border-[#2d3a52] bg-[#080c18] px-4 py-3 text-white outline-none focus:border-[#f36b2a]"
+                      className="rounded-2xl border border-line bg-surface-muted px-4 py-3 text-ink outline-none focus:border-brand focus:ring-2 focus:ring-brand/15"
                       placeholder="Nome completo"
                     />
                   </label>
 
                   <label className="grid gap-2">
-                    <span className="text-sm font-bold text-zinc-300">E-mail</span>
+                    <span className="text-sm font-bold text-ink-soft">E-mail</span>
                     <input
                       value={email}
                       onChange={(event) => setEmail(event.target.value)}
-                      className="rounded-2xl border border-[#2d3a52] bg-[#080c18] px-4 py-3 text-white outline-none focus:border-[#f36b2a]"
+                      className="rounded-2xl border border-line bg-surface-muted px-4 py-3 text-ink outline-none focus:border-brand focus:ring-2 focus:ring-brand/15"
                       placeholder="email@nacar.com.br"
                     />
                   </label>
@@ -605,15 +605,15 @@ export default function AdminUsersPage() {
 
                 {!editingProfileId && (
                   <label className="grid gap-2">
-                    <span className="text-sm font-bold text-zinc-300">Senha inicial</span>
+                    <span className="text-sm font-bold text-ink-soft">Senha inicial</span>
                     <input
                       type="text"
                       value={password}
                       onChange={(event) => setPassword(event.target.value)}
-                      className="rounded-2xl border border-[#2d3a52] bg-[#080c18] px-4 py-3 text-white outline-none focus:border-[#f36b2a]"
+                      className="rounded-2xl border border-line bg-surface-muted px-4 py-3 text-ink outline-none focus:border-brand focus:ring-2 focus:ring-brand/15"
                       placeholder="Ex.: nacar123"
                     />
-                    <span className="text-xs leading-5 text-zinc-500">
+                    <span className="text-xs leading-5 text-ink-muted">
                       Use pelo menos 8 caracteres, com letras e números. O colaborador usará essa senha no primeiro acesso.
                     </span>
                   </label>
@@ -621,11 +621,11 @@ export default function AdminUsersPage() {
 
                 <div className="grid gap-5 md:grid-cols-2">
                   <label className="grid gap-2">
-                    <span className="text-sm font-bold text-zinc-300">Perfil</span>
+                    <span className="text-sm font-bold text-ink-soft">Perfil</span>
                     <select
                       value={role}
                       onChange={(event) => setRole(event.target.value as Role)}
-                      className="rounded-2xl border border-[#2d3a52] bg-[#080c18] px-4 py-3 text-white outline-none focus:border-[#f36b2a]"
+                      className="rounded-2xl border border-line bg-surface-muted px-4 py-3 text-ink outline-none focus:border-brand focus:ring-2 focus:ring-brand/15"
                     >
                       {assignableRoleOptions.map((option) => (
                         <option key={option.value} value={option.value}>
@@ -636,7 +636,7 @@ export default function AdminUsersPage() {
                   </label>
 
                   <label className="grid gap-2">
-                    <span className="text-sm font-bold text-zinc-300">Situação</span>
+                    <span className="text-sm font-bold text-ink-soft">Situação</span>
                     <select
                       value={situation}
                       onChange={(event) => {
@@ -644,7 +644,7 @@ export default function AdminUsersPage() {
                         setSituation(value);
                         setIsActive(value === 'active');
                       }}
-                      className="rounded-2xl border border-[#2d3a52] bg-[#080c18] px-4 py-3 text-white outline-none focus:border-[#f36b2a]"
+                      className="rounded-2xl border border-line bg-surface-muted px-4 py-3 text-ink outline-none focus:border-brand focus:ring-2 focus:ring-brand/15"
                     >
                       {situationOptions.map((option) => (
                         <option key={option.value} value={option.value}>
@@ -656,22 +656,22 @@ export default function AdminUsersPage() {
                 </div>
 
                 <label className="grid gap-2">
-                  <span className="text-sm font-bold text-zinc-300">Cargo</span>
+                  <span className="text-sm font-bold text-ink-soft">Cargo</span>
                   <input
                     value={position}
                     onChange={(event) => setPosition(event.target.value)}
-                    className="rounded-2xl border border-[#2d3a52] bg-[#080c18] px-4 py-3 text-white outline-none focus:border-[#f36b2a]"
+                    className="rounded-2xl border border-line bg-surface-muted px-4 py-3 text-ink outline-none focus:border-brand focus:ring-2 focus:ring-brand/15"
                     placeholder="Ex.: Vendedor, Gerente, Administrativo, Marketing"
                   />
                 </label>
 
                 <div className="grid gap-5 md:grid-cols-2">
                   <label className="grid gap-2">
-                    <span className="text-sm font-bold text-zinc-300">Loja</span>
+                    <span className="text-sm font-bold text-ink-soft">Loja</span>
                     <select
                       value={storeId}
                       onChange={(event) => setStoreId(event.target.value)}
-                      className="rounded-2xl border border-[#2d3a52] bg-[#080c18] px-4 py-3 text-white outline-none focus:border-[#f36b2a]"
+                      className="rounded-2xl border border-line bg-surface-muted px-4 py-3 text-ink outline-none focus:border-brand focus:ring-2 focus:ring-brand/15"
                     >
                       <option value="">Sem loja vinculada</option>
                       {stores.map((store) => (
@@ -683,49 +683,49 @@ export default function AdminUsersPage() {
                   </label>
 
                   <label className="grid gap-2">
-                    <span className="text-sm font-bold text-zinc-300">Região</span>
+                    <span className="text-sm font-bold text-ink-soft">Região</span>
                     <input
                       value={region}
                       onChange={(event) => setRegion(event.target.value)}
-                      className="rounded-2xl border border-[#2d3a52] bg-[#080c18] px-4 py-3 text-white outline-none focus:border-[#f36b2a]"
+                      className="rounded-2xl border border-line bg-surface-muted px-4 py-3 text-ink outline-none focus:border-brand focus:ring-2 focus:ring-brand/15"
                       placeholder="Ex.: São Paulo, Campinas, Vale do Paraíba"
                     />
                   </label>
                 </div>
 
                 <label className="grid gap-2">
-                  <span className="text-sm font-bold text-zinc-300">Vendedor que atende</span>
+                  <span className="text-sm font-bold text-ink-soft">Vendedor que atende</span>
                   <input
                     value={sellerName}
                     onChange={(event) => setSellerName(event.target.value)}
-                    className="rounded-2xl border border-[#2d3a52] bg-[#080c18] px-4 py-3 text-white outline-none focus:border-[#f36b2a]"
+                    className="rounded-2xl border border-line bg-surface-muted px-4 py-3 text-ink outline-none focus:border-brand focus:ring-2 focus:ring-brand/15"
                     placeholder="Nome do vendedor da distribuição vinculado"
                   />
                 </label>
 
                 <div className="grid gap-5 md:grid-cols-2">
                   <label className="grid gap-2">
-                    <span className="text-sm font-bold text-zinc-300">Telefone</span>
+                    <span className="text-sm font-bold text-ink-soft">Telefone</span>
                     <input
                       value={phone}
                       onChange={(event) => setPhone(event.target.value)}
-                      className="rounded-2xl border border-[#2d3a52] bg-[#080c18] px-4 py-3 text-white outline-none focus:border-[#f36b2a]"
+                      className="rounded-2xl border border-line bg-surface-muted px-4 py-3 text-ink outline-none focus:border-brand focus:ring-2 focus:ring-brand/15"
                       placeholder="(00) 0000-0000"
                     />
                   </label>
 
                   <label className="grid gap-2">
-                    <span className="text-sm font-bold text-zinc-300">WhatsApp</span>
+                    <span className="text-sm font-bold text-ink-soft">WhatsApp</span>
                     <input
                       value={whatsapp}
                       onChange={(event) => setWhatsapp(event.target.value)}
-                      className="rounded-2xl border border-[#2d3a52] bg-[#080c18] px-4 py-3 text-white outline-none focus:border-[#f36b2a]"
+                      className="rounded-2xl border border-line bg-surface-muted px-4 py-3 text-ink outline-none focus:border-brand focus:ring-2 focus:ring-brand/15"
                       placeholder="(00) 00000-0000"
                     />
                   </label>
                 </div>
 
-                <label className="flex items-center gap-3 rounded-2xl border border-[#2d3a52] bg-[#080c18]/70 p-4">
+                <label className="flex items-center gap-3 rounded-2xl border border-line bg-surface-muted p-4">
                   <input
                     type="checkbox"
                     checked={isActive}
@@ -735,25 +735,25 @@ export default function AdminUsersPage() {
                     }}
                     className="h-5 w-5"
                   />
-                  <span className="text-sm font-bold text-zinc-300">Usuário ativo no LMS</span>
+                  <span className="text-sm font-bold text-ink-soft">Usuário ativo no LMS</span>
                 </label>
 
                 <button
                   type="button"
                   onClick={handleSaveProfile}
                   disabled={saving}
-                  className="rounded-full bg-[#f36b2a] px-6 py-4 text-sm font-black text-white shadow-[0_0_20px_rgba(243,107,42,0.25)] hover:bg-[#ff6a24] disabled:cursor-not-allowed disabled:opacity-60"
+                  className="rounded-full bg-brand px-6 py-4 text-sm font-bold text-white shadow-sm hover:bg-brand-strong disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {saving ? 'Salvando...' : editingProfileId ? 'Salvar alterações' : 'Criar usuário'}
                 </button>
               </div>
             </section>
 
-            <section className="rounded-[2rem] border border-[#2d3a52] bg-[#1b2435]/90 p-8 shadow-2xl">
+            <section className="rounded-[2rem] border border-line bg-surface p-8 shadow-sm">
               <div className="mb-6 flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
                 <div>
-                  <h2 className="text-2xl font-black">Usuários cadastrados</h2>
-                  <p className="mt-2 text-sm text-zinc-400">
+                  <h2 className="text-2xl font-bold">Usuários cadastrados</h2>
+                  <p className="mt-2 text-sm text-ink-muted">
                     {filteredProfiles.length} de {profiles.length} usuário(s) encontrado(s).
                   </p>
                 </div>
@@ -761,7 +761,7 @@ export default function AdminUsersPage() {
                 <button
                   type="button"
                   onClick={loadData}
-                  className="rounded-full border border-[#2d3a52] bg-white/5 px-5 py-3 text-sm font-bold text-zinc-300 hover:border-[#f36b2a] hover:text-white"
+                  className="rounded-full border border-line bg-surface-muted px-5 py-3 text-sm font-bold text-ink-soft hover:border-brand hover:text-brand"
                 >
                   Atualizar lista
                 </button>
@@ -771,14 +771,14 @@ export default function AdminUsersPage() {
                 <input
                   value={search}
                   onChange={(event) => setSearch(event.target.value)}
-                  className="rounded-2xl border border-[#2d3a52] bg-[#080c18] px-4 py-3 text-white outline-none focus:border-[#f36b2a]"
+                  className="rounded-2xl border border-line bg-surface-muted px-4 py-3 text-ink outline-none focus:border-brand focus:ring-2 focus:ring-brand/15"
                   placeholder="Buscar por nome, e-mail, cargo, região ou loja"
                 />
 
                 <select
                   value={roleFilter}
                   onChange={(event) => setRoleFilter(event.target.value)}
-                  className="rounded-2xl border border-[#2d3a52] bg-[#080c18] px-4 py-3 text-white outline-none focus:border-[#f36b2a]"
+                  className="rounded-2xl border border-line bg-surface-muted px-4 py-3 text-ink outline-none focus:border-brand focus:ring-2 focus:ring-brand/15"
                 >
                   <option value="all">Todos os perfis</option>
                   {roleOptions.map((option) => (
@@ -791,7 +791,7 @@ export default function AdminUsersPage() {
                 <select
                   value={situationFilter}
                   onChange={(event) => setSituationFilter(event.target.value)}
-                  className="rounded-2xl border border-[#2d3a52] bg-[#080c18] px-4 py-3 text-white outline-none focus:border-[#f36b2a]"
+                  className="rounded-2xl border border-line bg-surface-muted px-4 py-3 text-ink outline-none focus:border-brand focus:ring-2 focus:ring-brand/15"
                 >
                   <option value="all">Todas situações</option>
                   {situationOptions.map((option) => (
@@ -803,7 +803,7 @@ export default function AdminUsersPage() {
               </div>
 
               {filteredProfiles.length === 0 ? (
-                <div className="rounded-3xl border border-dashed border-[#2d3a52] bg-[#080c18]/50 p-6 text-zinc-400">
+                <div className="rounded-3xl border border-dashed border-line bg-surface-muted p-6 text-ink-muted">
                   Nenhum usuário encontrado com os filtros atuais.
                 </div>
               ) : (
@@ -815,59 +815,59 @@ export default function AdminUsersPage() {
                     return (
                       <article
                         key={profile.id}
-                        className="rounded-3xl border border-[#2d3a52] bg-[#080c18]/60 p-5"
+                        className="rounded-3xl border border-line bg-surface-muted p-5"
                       >
                         <div className="flex flex-col justify-between gap-4 xl:flex-row xl:items-start">
                           <div>
                             <div className="flex flex-wrap items-center gap-2">
-                              <h3 className="text-xl font-black text-white">{profile.full_name}</h3>
-                              <span className="rounded-full border border-[#f36b2a]/40 bg-[#f36b2a]/10 px-3 py-1 text-xs font-bold text-[#ffb088]">
+                              <h3 className="text-xl font-bold text-ink">{profile.full_name}</h3>
+                              <span className="rounded-full border border-accent/50 bg-accent-soft px-3 py-1 text-xs font-bold text-accent-ink">
                                 {roleLabel(profile.role)}
                               </span>
                               <span
                                 className={`rounded-full border px-3 py-1 text-xs font-bold ${
                                   profileSituation === 'active'
-                                    ? 'border-green-500/40 bg-green-500/10 text-green-200'
+                                    ? 'border-green-200 bg-green-50 text-green-800'
                                     : profileSituation === 'blocked'
-                                      ? 'border-red-500/40 bg-red-500/10 text-red-200'
-                                      : 'border-zinc-500/40 bg-zinc-500/10 text-zinc-300'
+                                      ? 'border-red-200 bg-red-50 text-red-700'
+                                      : 'border-line bg-surface-muted text-ink-soft'
                                 }`}
                               >
                                 {situationLabel(profile.situation, profile.is_active)}
                               </span>
                             </div>
 
-                            <p className="mt-2 text-sm text-zinc-400">{profile.email}</p>
-                            <p className="mt-2 break-all text-sm text-zinc-500">UID: {profile.id}</p>
+                            <p className="mt-2 text-sm text-ink-muted">{profile.email}</p>
+                            <p className="mt-2 break-all text-sm text-ink-muted">UID: {profile.id}</p>
 
-                            <div className="mt-4 grid gap-3 text-sm text-zinc-300 md:grid-cols-2">
+                            <div className="mt-4 grid gap-3 text-sm text-ink-soft md:grid-cols-2">
                               <p>
-                                <strong className="text-zinc-100">Cargo:</strong>{' '}
+                                <strong className="text-ink">Cargo:</strong>{' '}
                                 {profile.position || 'Não informado'}
                               </p>
                               <p>
-                                <strong className="text-zinc-100">Loja:</strong>{' '}
+                                <strong className="text-ink">Loja:</strong>{' '}
                                 {store?.name || 'Sem loja'}
                               </p>
                               <p>
-                                <strong className="text-zinc-100">Região:</strong>{' '}
+                                <strong className="text-ink">Região:</strong>{' '}
                                 {profile.region || 'Não informada'}
                               </p>
                               <p>
-                                <strong className="text-zinc-100">Vendedor:</strong>{' '}
+                                <strong className="text-ink">Vendedor:</strong>{' '}
                                 {profile.seller_name || 'Não informado'}
                               </p>
                               <p>
-                                <strong className="text-zinc-100">Telefone:</strong>{' '}
+                                <strong className="text-ink">Telefone:</strong>{' '}
                                 {profile.phone || 'Não informado'}
                               </p>
                               <p>
-                                <strong className="text-zinc-100">WhatsApp:</strong>{' '}
+                                <strong className="text-ink">WhatsApp:</strong>{' '}
                                 {profile.whatsapp || 'Não informado'}
                               </p>
                             </div>
 
-                            <p className="mt-4 text-xs text-zinc-500">
+                            <p className="mt-4 text-xs text-ink-muted">
                               Criado em {formatDate(profile.created_at)}
                             </p>
                           </div>
@@ -876,7 +876,7 @@ export default function AdminUsersPage() {
                             <button
                               type="button"
                               onClick={() => handleEditProfile(profile)}
-                              className="rounded-full border border-[#2d3a52] bg-white/5 px-4 py-2 text-xs font-bold text-zinc-300 hover:border-[#f36b2a] hover:text-white"
+                              className="rounded-full border border-line bg-surface-muted px-4 py-2 text-xs font-bold text-ink-soft hover:border-brand hover:text-brand"
                             >
                               Editar
                             </button>
@@ -884,7 +884,7 @@ export default function AdminUsersPage() {
                             <button
                               type="button"
                               onClick={() => handleResetPassword(profile)}
-                              className="rounded-full border border-[#2d3a52] bg-white/5 px-4 py-2 text-xs font-bold text-zinc-300 hover:border-[#f36b2a] hover:text-white"
+                              className="rounded-full border border-line bg-surface-muted px-4 py-2 text-xs font-bold text-ink-soft hover:border-brand hover:text-brand"
                             >
                               Redefinir senha
                             </button>
@@ -892,7 +892,7 @@ export default function AdminUsersPage() {
                             <button
                               type="button"
                               onClick={() => handleToggleActive(profile)}
-                              className="rounded-full border border-[#2d3a52] bg-white/5 px-4 py-2 text-xs font-bold text-zinc-300 hover:border-[#f36b2a] hover:text-white"
+                              className="rounded-full border border-line bg-surface-muted px-4 py-2 text-xs font-bold text-ink-soft hover:border-brand hover:text-brand"
                             >
                               {profile.is_active ? 'Inativar' : 'Ativar'}
                             </button>
@@ -900,7 +900,7 @@ export default function AdminUsersPage() {
                             <button
                               type="button"
                               onClick={() => handleDeleteProfile(profile)}
-                              className="rounded-full border border-red-500/40 bg-red-500/10 px-4 py-2 text-xs font-bold text-red-200 hover:bg-red-500/20"
+                              className="rounded-full border border-red-200 bg-red-50 px-4 py-2 text-xs font-bold text-red-700 hover:bg-red-100"
                             >
                               Excluir perfil
                             </button>

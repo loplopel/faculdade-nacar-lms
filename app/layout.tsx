@@ -1,5 +1,6 @@
 import './globals.css';
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
+import '@fontsource-variable/inter';
 import AppShell from '../components/AppShell';
 
 export const metadata: Metadata = {
@@ -13,6 +14,16 @@ export const metadata: Metadata = {
   icons: {
     icon: '/favicon.svg',
   },
+  robots: {
+    index: false,
+    follow: false,
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: '#27408d',
+  width: 'device-width',
+  initialScale: 1,
 };
 
 export default function RootLayout({

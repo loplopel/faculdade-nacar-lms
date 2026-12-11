@@ -1,6 +1,8 @@
 'use client';
 
 import { FormEvent, useState } from 'react';
+import { Award, BookOpen, ClipboardCheck, Eye, EyeOff, Loader2 } from 'lucide-react';
+import BrandLogo from '../../components/BrandLogo';
 import { getCurrentProfile, getDefaultRouteForRole, isActiveProfile } from '../../lib/auth';
 import { supabase } from '../../lib/supabaseClient';
 
@@ -12,7 +14,7 @@ function getFriendlyLoginError(message: string) {
   }
 
   if (normalized.includes('email not confirmed')) {
-    return 'Este e-mail ainda não foi confirmado. Verifique o cadastro no Supabase Auth.';
+    return 'Este e-mail ainda não foi confirmado. Fale com um administrador.';
   }
 
   if (normalized.includes('rate limit')) {
@@ -27,6 +29,7 @@ export default function LoginPage() {
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
 
   async function handleLogin(event?: FormEvent<HTMLFormElement>) {
     event?.preventDefault();
@@ -70,115 +73,119 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="relative flex min-h-screen items-center justify-center overflow-hidden p-4 text-white sm:p-6">
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(243,107,42,0.18),transparent_35%),radial-gradient(circle_at_bottom_right,rgba(45,58,82,0.55),transparent_35%)]" />
+    <main className="flex min-h-screen items-center justify-center bg-canvas p-4 sm:p-6">
+      <section className="grid w-full max-w-5xl overflow-hidden rounded-3xl border border-line bg-surface shadow-xl lg:grid-cols-[1fr_1fr]">
+        <div className="relative hidden flex-col justify-between overflow-hidden bg-brand p-10 text-white lg:flex">
+          <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-white/5" aria-hidden="true" />
+          <div className="pointer-events-none absolute -bottom-32 -left-16 h-80 w-80 rounded-full bg-accent/15" aria-hidden="true" />
 
-      <section className="relative grid w-full max-w-6xl overflow-hidden rounded-[2rem] border border-[#2d3a52] bg-[#101827]/95 shadow-2xl lg:grid-cols-[1.05fr_0.95fr]">
-        <div className="hidden min-h-[640px] flex-col justify-between bg-[#080c18]/70 p-10 lg:flex">
-          <div>
-            <p className="text-sm uppercase tracking-[0.45em] text-[#f36b2a]">
-              Grupo Nacar
-            </p>
+          <div className="relative">
+            <BrandLogo onDark className="h-10" />
 
-            <h1 className="mt-8 text-6xl font-black italic tracking-wide text-[#f36b2a] drop-shadow-[0_0_24px_rgba(243,107,42,0.45)]">
-              NACAR
+            <h1 className="mt-10 max-w-md text-4xl font-bold leading-tight">
+              Faculdade Nacar
             </h1>
-
-            <h2 className="mt-6 max-w-xl text-4xl font-black leading-tight">
-              Faculdade corporativa para treinar, acompanhar e certificar colaboradores.
-            </h2>
-
-            <p className="mt-5 max-w-xl text-base leading-7 text-zinc-300">
-              Plataforma oficial de cursos, provas, trilhas obrigatórias, materiais de apoio e certificados do Grupo Nacar.
+            <p className="mt-4 max-w-md text-lg leading-8 text-white/85">
+              Treinamentos, trilhas obrigatórias, provas e certificados dos colaboradores do Grupo Nacar.
             </p>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-3">
-            <div className="rounded-2xl border border-[#2d3a52] bg-white/5 p-4">
-              <p className="text-2xl font-black text-[#f36b2a]">LMS</p>
-              <p className="mt-1 text-xs text-zinc-400">Treinamento interno</p>
-            </div>
-            <div className="rounded-2xl border border-[#2d3a52] bg-white/5 p-4">
-              <p className="text-2xl font-black text-[#f36b2a]">RLS</p>
-              <p className="mt-1 text-xs text-zinc-400">Segurança ativa</p>
-            </div>
-            <div className="rounded-2xl border border-[#2d3a52] bg-white/5 p-4">
-              <p className="text-2xl font-black text-[#f36b2a]">Mobile</p>
-              <p className="mt-1 text-xs text-zinc-400">Acesso pelo celular</p>
-            </div>
-          </div>
+          <ul className="relative grid gap-3 text-sm">
+            {[
+              { icon: BookOpen, text: 'Cursos e trilhas por loja e cargo' },
+              { icon: ClipboardCheck, text: 'Provas com correção automática' },
+              { icon: Award, text: 'Certificados com código de validação' },
+            ].map(({ icon: Icon, text }) => (
+              <li key={text} className="flex items-center gap-3">
+                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/10">
+                  <Icon size={18} className="text-accent" aria-hidden="true" />
+                </span>
+                {text}
+              </li>
+            ))}
+          </ul>
         </div>
 
-        <form onSubmit={handleLogin} className="w-full p-6 sm:p-8 lg:p-10">
-          <div className="text-center lg:hidden">
-            <p className="text-xs uppercase tracking-[0.35em] text-[#f36b2a]">
-              Grupo Nacar
-            </p>
-            <h1 className="mt-5 text-5xl font-black italic text-[#f36b2a]">
-              NACAR
-            </h1>
+        <form onSubmit={handleLogin} className="w-full p-6 sm:p-10" noValidate>
+          <div className="mb-8 flex justify-center lg:hidden">
+            <BrandLogo className="h-10" />
           </div>
 
-          <div className="mx-auto flex min-h-[560px] max-w-md flex-col justify-center">
-            <p className="hidden text-sm uppercase tracking-[0.35em] text-[#f36b2a] lg:block">
-              Faculdade Nacar
-            </p>
+          <div className="mx-auto flex max-w-sm flex-col justify-center lg:min-h-[520px]">
+            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-brand">Acesso do colaborador</p>
 
-            <h2 className="mt-6 text-3xl font-black sm:text-4xl">
-              Entrar no LMS
-            </h2>
+            <h2 className="mt-3 text-3xl font-bold text-ink">Entrar</h2>
 
-            <p className="mt-3 text-sm leading-6 text-zinc-400">
-              Use seu e-mail corporativo para acessar seus cursos, provas, trilhas e certificados.
+            <p className="mt-2 text-sm leading-6 text-ink-muted">
+              Use seu e-mail corporativo para acessar cursos, provas e certificados.
             </p>
 
             {errorMessage && (
-              <div className="mt-6 rounded-2xl border border-red-500/40 bg-red-500/10 p-4 text-sm leading-6 text-red-100">
+              <div role="alert" className="mt-6 rounded-xl border border-red-200 bg-red-50 p-4 text-sm leading-6 text-red-700">
                 {errorMessage}
               </div>
             )}
 
             <div className="mt-8 space-y-5">
               <div>
-                <label className="mb-2 block text-sm font-bold text-zinc-300">
+                <label htmlFor="email" className="mb-2 block text-sm font-semibold text-ink-soft">
                   E-mail
                 </label>
                 <input
+                  id="email"
                   type="email"
                   value={email}
                   onChange={(event) => setEmail(event.target.value)}
-                  className="w-full rounded-2xl border border-[#2d3a52] bg-[#080c18]/80 px-5 py-4 text-white outline-none placeholder:text-zinc-600 focus:border-[#f36b2a]"
+                  className="w-full rounded-xl border border-line bg-surface-muted px-4 py-3.5 text-ink outline-none focus:border-brand focus:ring-2 focus:ring-brand/15"
                   placeholder="seuemail@nacar.com.br"
                   autoComplete="email"
+                  required
                 />
               </div>
 
               <div>
-                <label className="mb-2 block text-sm font-bold text-zinc-300">
+                <label htmlFor="password" className="mb-2 block text-sm font-semibold text-ink-soft">
                   Senha
                 </label>
-                <input
-                  type="password"
-                  value={password}
-                  onChange={(event) => setPassword(event.target.value)}
-                  className="w-full rounded-2xl border border-[#2d3a52] bg-[#080c18]/80 px-5 py-4 text-white outline-none placeholder:text-zinc-600 focus:border-[#f36b2a]"
-                  placeholder="Digite sua senha"
-                  autoComplete="current-password"
-                />
+                <div className="relative">
+                  <input
+                    id="password"
+                    type={showPassword ? 'text' : 'password'}
+                    value={password}
+                    onChange={(event) => setPassword(event.target.value)}
+                    className="w-full rounded-xl border border-line bg-surface-muted px-4 py-3.5 pr-12 text-ink outline-none focus:border-brand focus:ring-2 focus:ring-brand/15"
+                    placeholder="Digite sua senha"
+                    autoComplete="current-password"
+                    required
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((value) => !value)}
+                    className="absolute inset-y-0 right-0 flex w-12 items-center justify-center text-ink-muted hover:text-brand"
+                    aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'}
+                  >
+                    {showPassword ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
+                  </button>
+                </div>
               </div>
 
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full rounded-2xl bg-[#f36b2a] px-5 py-4 text-lg font-black text-white shadow-[0_0_28px_rgba(243,107,42,0.35)] hover:bg-[#ff6a24] disabled:cursor-not-allowed disabled:opacity-60"
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-brand px-5 py-3.5 text-base font-bold text-white transition hover:bg-brand-strong disabled:opacity-60"
               >
-                {loading ? 'Validando acesso...' : 'Entrar na Faculdade Nacar'}
+                {loading && <Loader2 size={18} className="animate-spin" aria-hidden="true" />}
+                {loading ? 'Validando acesso...' : 'Entrar'}
               </button>
             </div>
 
-            <div className="mt-6 rounded-2xl border border-[#2d3a52] bg-white/5 p-4 text-xs leading-5 text-zinc-400">
-              Acesso restrito a colaboradores autorizados. Em caso de erro, confirme se o usuário está ativo no painel administrativo.
-            </div>
+            <p className="mt-6 text-xs leading-5 text-ink-muted">
+              Acesso restrito a colaboradores autorizados. Esqueceu a senha? Fale com o administrador da sua loja.
+            </p>
+
+            <a href="/validar" className="mt-4 text-xs font-semibold text-brand hover:underline">
+              Validar um certificado
+            </a>
           </div>
         </form>
       </section>

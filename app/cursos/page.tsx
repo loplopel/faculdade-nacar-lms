@@ -166,18 +166,18 @@ export default function CursosPage() {
   const isAdminView = canSeeAllCourses(currentProfile);
 
   return (
-    <main className="min-h-screen p-6 text-white md:p-10">
+    <main className="min-h-screen p-6 text-ink md:p-10">
       <div className="mx-auto max-w-7xl">
-        <div className="mb-8 rounded-[2rem] border border-[#2d3a52] bg-[#1b2435]/90 p-8 shadow-2xl">
-          <p className="text-sm uppercase tracking-[0.35em] text-[#f36b2a]">
+        <div className="mb-8 rounded-[2rem] border border-line bg-surface p-8 shadow-sm">
+          <p className="text-sm uppercase tracking-[0.35em] text-brand">
             Faculdade Nacar
           </p>
 
-          <h1 className="mt-4 text-4xl font-black md:text-5xl">
+          <h1 className="mt-4 text-4xl font-bold md:text-5xl">
             Meus cursos
           </h1>
 
-          <p className="mt-3 max-w-3xl text-zinc-300">
+          <p className="mt-3 max-w-3xl text-ink-soft">
             {isAdminView
               ? 'Como admin, gestor ou instrutor, você visualiza todos os cursos publicados. Funcionários visualizam apenas os cursos em que estão matriculados.'
               : 'Cursos liberados para o seu perfil pela administração da Faculdade Nacar.'}
@@ -185,24 +185,24 @@ export default function CursosPage() {
         </div>
 
         {loading && (
-          <div className="rounded-3xl border border-[#2d3a52] bg-[#1b2435]/80 p-6">
+          <div className="rounded-3xl border border-line bg-surface p-6">
             Carregando cursos...
           </div>
         )}
 
         {errorMessage && (
-          <div className="rounded-3xl border border-red-500/40 bg-red-500/10 p-6 text-red-200">
+          <div className="rounded-3xl border border-red-200 bg-red-50 p-6 text-red-700">
             Erro ao buscar cursos: {errorMessage}
           </div>
         )}
 
         {!loading && !errorMessage && courses.length === 0 && (
-          <div className="rounded-3xl border border-[#f36b2a]/30 bg-[#f36b2a]/10 p-6">
-            <p className="text-lg font-black text-[#ffb088]">
+          <div className="rounded-3xl border border-accent/40 bg-accent-soft p-6">
+            <p className="text-lg font-bold text-accent-ink">
               Nenhum curso liberado para você ainda.
             </p>
 
-            <p className="mt-2 text-sm text-zinc-300">
+            <p className="mt-2 text-sm text-ink-soft">
               Peça para um administrador matricular seu usuário em um curso na área de Matrículas e acessos.
             </p>
           </div>
@@ -210,9 +210,9 @@ export default function CursosPage() {
 
         {!loading && !errorMessage && courses.length > 0 && (
           <>
-            <div className="mb-5 rounded-2xl border border-[#2d3a52] bg-[#080c18]/70 p-4 text-sm text-zinc-300">
+            <div className="mb-5 rounded-2xl border border-line bg-surface-muted p-4 text-sm text-ink-soft">
               Cursos visíveis para este perfil:{' '}
-              <strong className="text-[#f36b2a]">{courses.length}</strong>
+              <strong className="text-brand">{courses.length}</strong>
             </div>
 
             <div className="grid gap-5 md:grid-cols-2">
@@ -222,44 +222,44 @@ export default function CursosPage() {
                 return (
                   <article
                     key={course.id}
-                    className="rounded-3xl border border-[#2d3a52] bg-[#1b2435]/80 p-6 shadow-xl"
+                    className="rounded-3xl border border-line bg-surface p-6 shadow-xl"
                   >
                     <div className="flex items-start justify-between gap-4">
                       <div>
-                        <span className="rounded-full border border-[#f36b2a]/30 bg-[#f36b2a]/10 px-3 py-1 text-xs font-bold text-[#ffb088]">
+                        <span className="rounded-full border border-accent/40 bg-accent-soft px-3 py-1 text-xs font-bold text-accent-ink">
                           {getCategoryName(course)}
                         </span>
 
-                        <h2 className="mt-4 text-2xl font-black">
+                        <h2 className="mt-4 text-2xl font-bold">
                           {course.title}
                         </h2>
 
-                        <p className="mt-2 text-sm text-zinc-400">
+                        <p className="mt-2 text-sm text-ink-muted">
                           {course.is_required ? 'Obrigatório' : 'Opcional'} •
                           Nota mínima: {course.minimum_score || 80}%
                         </p>
                       </div>
 
-                      <span className="rounded-full bg-[#080c18] px-3 py-2 text-xs font-bold text-zinc-300">
+                      <span className="rounded-full bg-surface-muted px-3 py-2 text-xs font-bold text-ink-soft">
                         {isAdminView && !enrollment ? 'Admin' : enrollmentLabel(enrollment?.status || null)}
                       </span>
                     </div>
 
-                    <p className="mt-4 text-sm leading-6 text-zinc-400">
+                    <p className="mt-4 text-sm leading-6 text-ink-muted">
                       {course.description || 'Sem descrição cadastrada.'}
                     </p>
 
                     {enrollment && (
-                      <div className="mt-5 rounded-2xl border border-[#2d3a52] bg-[#080c18]/60 p-4">
-                        <div className="flex items-center justify-between gap-3 text-sm text-zinc-300">
+                      <div className="mt-5 rounded-2xl border border-line bg-surface-muted p-4">
+                        <div className="flex items-center justify-between gap-3 text-sm text-ink-soft">
                           <span>Progresso da matrícula</span>
-                          <strong className="text-[#f36b2a]">
+                          <strong className="text-brand">
                             {Math.round(Number(enrollment.progress || 0))}%
                           </strong>
                         </div>
-                        <div className="mt-3 h-2 rounded-full bg-white/10">
+                        <div className="mt-3 h-2 rounded-full bg-brand-soft">
                           <div
-                            className="h-2 rounded-full bg-[#f36b2a]"
+                            className="h-2 rounded-full bg-accent"
                             style={{ width: `${Math.round(Number(enrollment.progress || 0))}%` }}
                           />
                         </div>
@@ -269,7 +269,7 @@ export default function CursosPage() {
                     <div className="mt-6 flex flex-wrap gap-3">
                       <a
                         href={`/cursos/${course.slug}`}
-                        className="inline-block rounded-full bg-[#f36b2a] px-5 py-3 text-sm font-bold shadow-[0_0_20px_rgba(243,107,42,0.25)] hover:bg-[#ff6a24]"
+                        className="inline-block rounded-full bg-brand px-5 py-3 text-sm font-bold shadow-sm hover:bg-brand-strong text-white"
                       >
                         Acessar curso
                       </a>
@@ -278,14 +278,14 @@ export default function CursosPage() {
                         <>
                           <a
                             href={`/admin/cursos/${course.id}/aulas`}
-                            className="inline-block rounded-full border border-[#2d3a52] bg-white/5 px-5 py-3 text-sm font-bold text-zinc-300 hover:border-[#f36b2a] hover:text-white"
+                            className="inline-block rounded-full border border-line bg-surface-muted px-5 py-3 text-sm font-bold text-ink-soft hover:border-brand hover:text-brand"
                           >
                             Gerenciar aulas
                           </a>
 
                           <a
                             href={`/admin/cursos/${course.id}/prova`}
-                            className="inline-block rounded-full border border-[#2d3a52] bg-white/5 px-5 py-3 text-sm font-bold text-zinc-300 hover:border-[#f36b2a] hover:text-white"
+                            className="inline-block rounded-full border border-line bg-surface-muted px-5 py-3 text-sm font-bold text-ink-soft hover:border-brand hover:text-brand"
                           >
                             Gerenciar prova
                           </a>

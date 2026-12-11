@@ -1,16 +1,32 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { usePathname } from 'next/navigation';
+import {
+  Award,
+  BookOpen,
+  ClipboardCheck,
+  LayoutDashboard,
+  Library,
+  LogOut,
+  Menu,
+  Settings,
+  X,
+  type LucideIcon,
+} from 'lucide-react';
 import { supabase } from '../lib/supabaseClient';
 import { canAccessAdmin, type CurrentProfile } from '../lib/auth';
+import BrandLogo from './BrandLogo';
+import NotificationBell from './NotificationBell';
 
-const baseMenuItems = [
-  { label: 'Dashboard', href: '/' },
-  { label: 'Meus cursos', href: '/cursos' },
-  { label: 'Provas e notas', href: '/provas' },
-  { label: 'Certificados', href: '/certificados' },
-  { label: 'Biblioteca', href: '/biblioteca' },
+type MenuItem = { label: string; href: string; icon: LucideIcon };
+
+const baseMenuItems: MenuItem[] = [
+  { label: 'Início', href: '/', icon: LayoutDashboard },
+  { label: 'Meus cursos', href: '/cursos', icon: BookOpen },
+  { label: 'Provas e notas', href: '/provas', icon: ClipboardCheck },
+  { label: 'Certificados', href: '/certificados', icon: Award },
+  { label: 'Biblioteca', href: '/biblioteca', icon: Library },
 ];
 
 function isActivePath(pathname: string, href: string) {
@@ -25,149 +41,154 @@ function getRoleLabel(role?: string | null) {
   return 'Funcionário';
 }
 
+function getInitials(name?: string | null) {
+  const parts = String(name || 'Usuário Nacar').trim().split(/\s+/);
+  return `${parts[0]?.[0] || ''}${parts.length > 1 ? parts[parts.length - 1][0] : ''}`.toUpperCase();
+}
+
 export default function Sidebar({ currentProfile }: { currentProfile?: CurrentProfile | null }) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const menuItems = useMemo(() => {
     if (canAccessAdmin(currentProfile?.role)) {
-      return [...baseMenuItems, { label: 'Administração', href: '/admin' }];
+      return [...baseMenuItems, { label: 'Administração', href: '/admin', icon: Settings }];
     }
 
     return baseMenuItems;
   }, [currentProfile?.role]);
+
+  useEffect(() => {
+    setMobileOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') setMobileOpen(false);
+    }
+
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', onKeyDown);
+
+    return () => {
+      document.body.style.overflow = '';
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [mobileOpen]);
 
   async function handleLogout() {
     await supabase.auth.signOut();
     window.location.href = '/login';
   }
 
-  function closeMobileMenu() {
-    setMobileOpen(false);
-  }
-
   const navigation = (
     <>
       <div className="mb-8">
-        <p className="text-xs uppercase tracking-[0.4em] text-[#f36b2a]">
-          Grupo Nacar
-        </p>
-
-        <div className="mt-7 text-center">
-          <h1 className="text-5xl font-black italic tracking-wider text-[#f36b2a] drop-shadow-[0_0_20px_rgba(243,107,42,0.45)]">
-            NACAR
-          </h1>
-          <p className="mt-4 text-sm font-medium text-zinc-300">
-            Faculdade Corporativa
-          </p>
-        </div>
-
-        <p className="mt-6 text-sm leading-6 text-zinc-400">
-          Portal de conhecimento, treinamentos, provas, certificados e evolução
-          dos colaboradores.
+        <a href="/" aria-label="Faculdade Nacar — início" className="block">
+          <BrandLogo onDark className="h-9" />
+        </a>
+        <p className="mt-4 text-sm font-semibold uppercase tracking-[0.2em] text-white/80">
+          Faculdade Corporativa
         </p>
       </div>
 
       {currentProfile && (
-        <div className="mb-5 rounded-2xl border border-[#2d3a52] bg-white/5 p-4">
-          <p className="text-sm font-bold text-white">
-            {currentProfile.full_name || 'Usuário Nacar'}
-          </p>
-          <p className="mt-1 text-xs uppercase tracking-[0.22em] text-[#f36b2a]">
-            {getRoleLabel(currentProfile.role)}
-          </p>
+        <div className="mb-6 flex items-center gap-3 rounded-2xl bg-white/10 p-3">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-sm font-bold text-brand">
+            {getInitials(currentProfile.full_name)}
+          </span>
+          <div className="min-w-0">
+            <p className="truncate text-sm font-bold text-white">
+              {currentProfile.full_name || 'Usuário Nacar'}
+            </p>
+            <p className="text-xs text-white/75">{getRoleLabel(currentProfile.role)}</p>
+          </div>
         </div>
       )}
 
-      <nav className="space-y-2 text-sm">
+      <nav aria-label="Menu principal" className="space-y-1 text-sm">
         {menuItems.map((item) => {
           const active = isActivePath(pathname, item.href);
+          const Icon = item.icon;
 
           return (
             <a
               key={item.href}
               href={item.href}
-              onClick={closeMobileMenu}
-              className={`block rounded-xl px-4 py-3 font-semibold transition ${
+              aria-current={active ? 'page' : undefined}
+              className={`flex items-center gap-3 rounded-xl px-4 py-3 font-semibold transition ${
                 active
-                  ? 'bg-[#f36b2a] text-white shadow-[0_0_22px_rgba(243,107,42,0.35)]'
-                  : 'text-zinc-300 hover:bg-[#f36b2a] hover:text-white hover:shadow-[0_0_22px_rgba(243,107,42,0.35)]'
+                  ? 'bg-white text-brand shadow-sm'
+                  : 'text-white/85 hover:bg-white/10 hover:text-white'
               }`}
             >
+              <Icon size={18} aria-hidden="true" className={active ? 'text-accent' : ''} />
               {item.label}
             </a>
           );
         })}
       </nav>
 
-      <div className="mt-8 rounded-2xl border border-[#f36b2a]/30 bg-[#f36b2a]/10 p-4">
-        <p className="text-sm font-semibold text-[#ffb088]">Próxima missão</p>
-        <p className="mt-2 text-sm leading-6 text-zinc-300">
-          Finalizar os treinamentos liberados e acompanhar seu progresso.
-        </p>
-      </div>
-
-      <div className="mt-auto pt-6">
+      <div className="mt-auto pt-8">
         <button
           type="button"
           onClick={handleLogout}
-          className="w-full rounded-xl border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm font-bold text-red-100 transition hover:border-red-400 hover:bg-red-500/20 hover:text-white"
+          className="flex w-full items-center justify-center gap-2 rounded-xl border border-white/25 px-4 py-3 text-sm font-semibold text-white transition hover:bg-white/10"
         >
-          Sair do LMS
+          <LogOut size={16} aria-hidden="true" />
+          Sair
         </button>
-
-        <p className="mt-3 text-center text-xs text-zinc-500">
-          Use para trocar de usuário com segurança.
-        </p>
       </div>
     </>
   );
 
   return (
     <>
-      <header className="sticky top-0 z-40 border-b border-[#2d3a52] bg-[#080c18]/95 px-4 py-3 shadow-xl backdrop-blur lg:hidden">
+      <header className="sticky top-0 z-40 border-b border-line bg-surface/95 px-4 py-3 shadow-sm backdrop-blur lg:hidden">
         <div className="flex items-center justify-between gap-3">
-          <a href="/" className="min-w-0">
-            <p className="text-xs uppercase tracking-[0.28em] text-[#f36b2a]">
-              Grupo Nacar
-            </p>
-            <p className="truncate text-lg font-black italic text-white">
-              Faculdade Nacar
-            </p>
+          <a href="/" aria-label="Faculdade Nacar — início">
+            <BrandLogo className="h-7" />
           </a>
 
-          <button
-            type="button"
-            onClick={() => setMobileOpen(true)}
-            className="rounded-xl border border-[#2d3a52] bg-white/5 px-4 py-2 text-sm font-bold text-white"
-            aria-label="Abrir menu"
-          >
-            Menu
-          </button>
+          <div className="flex items-center gap-2">
+            <NotificationBell />
+            <button
+              type="button"
+              onClick={() => setMobileOpen(true)}
+              className="flex h-10 w-10 items-center justify-center rounded-xl border border-line text-brand"
+              aria-label="Abrir menu"
+              aria-expanded={mobileOpen}
+            >
+              <Menu size={20} aria-hidden="true" />
+            </button>
+          </div>
         </div>
       </header>
 
-      <aside className="hidden min-h-screen w-72 flex-col border-r border-[#2d3a52] bg-[#080c18]/90 p-6 shadow-2xl lg:flex">
+      <aside className="sticky top-0 hidden h-screen w-72 shrink-0 flex-col overflow-y-auto bg-brand p-6 lg:flex text-white">
         {navigation}
       </aside>
 
       {mobileOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden">
+        <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Menu">
           <button
             type="button"
-            className="absolute inset-0 bg-black/70"
+            className="absolute inset-0 bg-ink/50"
             aria-label="Fechar menu"
-            onClick={closeMobileMenu}
+            onClick={() => setMobileOpen(false)}
           />
 
-          <aside className="relative flex h-full w-[86vw] max-w-sm flex-col overflow-y-auto border-r border-[#2d3a52] bg-[#080c18] p-5 shadow-2xl">
+          <aside className="relative flex h-full w-[86vw] max-w-sm flex-col overflow-y-auto bg-brand p-5 shadow-2xl text-white">
             <div className="mb-4 flex justify-end">
               <button
                 type="button"
-                onClick={closeMobileMenu}
-                className="rounded-xl border border-[#2d3a52] bg-white/5 px-4 py-2 text-sm font-bold text-zinc-200"
+                onClick={() => setMobileOpen(false)}
+                className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/25 text-white"
+                aria-label="Fechar menu"
               >
-                Fechar
+                <X size={20} aria-hidden="true" />
               </button>
             </div>
 

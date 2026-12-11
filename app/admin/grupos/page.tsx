@@ -291,8 +291,8 @@ export default function AdminGroupsPage() {
 
   if (loading) {
     return (
-      <main className="min-h-screen p-4 text-white md:p-10">
-        <div className="rounded-3xl border border-[#2d3a52] bg-[#1b2435]/80 p-6">
+      <main className="min-h-screen p-4 text-ink md:p-10">
+        <div className="rounded-3xl border border-line bg-surface p-6">
           Carregando grupos...
         </div>
       </main>
@@ -300,44 +300,44 @@ export default function AdminGroupsPage() {
   }
 
   return (
-    <main className="min-h-screen p-4 text-white md:p-10">
+    <main className="min-h-screen p-4 text-ink md:p-10">
       <div className="mx-auto max-w-7xl">
-        <section className="mb-6 rounded-[2rem] border border-[#2d3a52] bg-[#1b2435]/90 p-6 shadow-2xl md:p-8">
-          <p className="text-xs uppercase tracking-[0.3em] text-[#f36b2a] md:text-sm">
+        <section className="mb-6 rounded-[2rem] border border-line bg-surface p-6 shadow-sm md:p-8">
+          <p className="text-xs uppercase tracking-[0.3em] text-brand md:text-sm">
             Organização
           </p>
-          <h1 className="mt-4 text-3xl font-black md:text-5xl">Grupos de usuários</h1>
-          <p className="mt-3 max-w-3xl text-sm leading-6 text-zinc-300 md:text-base">
+          <h1 className="mt-4 text-3xl font-bold md:text-5xl">Grupos de usuários</h1>
+          <p className="mt-3 max-w-3xl text-sm leading-6 text-ink-soft md:text-base">
             Organize colaboradores por grupo para preparar trilhas obrigatórias por equipe, setor ou função.
           </p>
         </section>
 
         {successMessage && (
-          <div className="mb-5 rounded-3xl border border-green-500/40 bg-green-500/10 p-4 text-green-200">
+          <div className="mb-5 rounded-3xl border border-green-200 bg-green-50 p-4 text-green-800">
             {successMessage}
           </div>
         )}
 
         {errorMessage && (
-          <div className="mb-5 rounded-3xl border border-red-500/40 bg-red-500/10 p-4 text-red-200">
+          <div className="mb-5 rounded-3xl border border-red-200 bg-red-50 p-4 text-red-700">
             {errorMessage}
           </div>
         )}
 
         {!canManage(currentProfile) ? (
-          <section className="rounded-[2rem] border border-red-500/40 bg-red-500/10 p-6 text-red-100">
+          <section className="rounded-[2rem] border border-red-200 bg-red-50 p-6 text-red-700">
             Acesso restrito a administradores e gestores.
           </section>
         ) : (
           <div className="grid gap-6 xl:grid-cols-[420px_minmax(0,1fr)]">
             <div className="grid gap-6">
-              <section className="rounded-[2rem] border border-[#2d3a52] bg-[#1b2435]/90 p-5 shadow-2xl md:p-7">
+              <section className="rounded-[2rem] border border-line bg-surface p-5 shadow-sm md:p-7">
                 <div className="mb-5 flex items-start justify-between gap-3">
                   <div>
-                    <h2 className="text-2xl font-black">
+                    <h2 className="text-2xl font-bold">
                       {editingId ? 'Editar grupo' : 'Novo grupo'}
                     </h2>
-                    <p className="mt-2 text-sm text-zinc-400">
+                    <p className="mt-2 text-sm text-ink-muted">
                       Ex.: Vendas, Garantia, Marketing, Gestores.
                     </p>
                   </div>
@@ -346,7 +346,7 @@ export default function AdminGroupsPage() {
                     <button
                       type="button"
                       onClick={resetForm}
-                      className="rounded-full border border-[#2d3a52] bg-white/5 px-4 py-2 text-xs font-bold text-zinc-300"
+                      className="rounded-full border border-line bg-surface-muted px-4 py-2 text-xs font-bold text-ink-soft"
                     >
                       Cancelar
                     </button>
@@ -355,59 +355,59 @@ export default function AdminGroupsPage() {
 
                 <div className="grid gap-4">
                   <label className="grid gap-2">
-                    <span className="text-sm font-bold text-zinc-300">Nome do grupo</span>
+                    <span className="text-sm font-bold text-ink-soft">Nome do grupo</span>
                     <input
                       value={name}
                       onChange={(event) => setName(event.target.value)}
-                      className="rounded-2xl border border-[#2d3a52] bg-[#080c18] px-4 py-3 text-white outline-none focus:border-[#f36b2a]"
+                      className="rounded-2xl border border-line bg-surface-muted px-4 py-3 text-ink outline-none focus:border-brand focus:ring-2 focus:ring-brand/15"
                       placeholder="Ex.: Vendas e Atendimento"
                     />
                   </label>
 
                   <label className="grid gap-2">
-                    <span className="text-sm font-bold text-zinc-300">Descrição</span>
+                    <span className="text-sm font-bold text-ink-soft">Descrição</span>
                     <textarea
                       value={description}
                       onChange={(event) => setDescription(event.target.value)}
-                      className="min-h-28 rounded-2xl border border-[#2d3a52] bg-[#080c18] px-4 py-3 text-white outline-none focus:border-[#f36b2a]"
+                      className="min-h-28 rounded-2xl border border-line bg-surface-muted px-4 py-3 text-ink outline-none focus:border-brand focus:ring-2 focus:ring-brand/15"
                       placeholder="Descreva para que esse grupo será usado"
                     />
                   </label>
 
-                  <label className="flex items-center gap-3 rounded-2xl border border-[#2d3a52] bg-[#080c18]/70 p-4">
+                  <label className="flex items-center gap-3 rounded-2xl border border-line bg-surface-muted p-4">
                     <input
                       type="checkbox"
                       checked={isActive}
                       onChange={(event) => setIsActive(event.target.checked)}
                       className="h-5 w-5"
                     />
-                    <span className="text-sm font-bold text-zinc-300">Grupo ativo</span>
+                    <span className="text-sm font-bold text-ink-soft">Grupo ativo</span>
                   </label>
 
                   <button
                     type="button"
                     onClick={saveGroup}
                     disabled={saving}
-                    className="rounded-full bg-[#f36b2a] px-6 py-4 text-sm font-black text-white hover:bg-[#ff6a24] disabled:opacity-60"
+                    className="rounded-full bg-brand px-6 py-4 text-sm font-bold text-white hover:bg-brand-strong disabled:opacity-60"
                   >
                     {saving ? 'Salvando...' : editingId ? 'Salvar alterações' : 'Cadastrar grupo'}
                   </button>
                 </div>
               </section>
 
-              <section className="rounded-[2rem] border border-[#2d3a52] bg-[#1b2435]/90 p-5 shadow-2xl md:p-7">
-                <h2 className="text-2xl font-black">Vincular usuário</h2>
-                <p className="mt-2 text-sm leading-6 text-zinc-400">
+              <section className="rounded-[2rem] border border-line bg-surface p-5 shadow-sm md:p-7">
+                <h2 className="text-2xl font-bold">Vincular usuário</h2>
+                <p className="mt-2 text-sm leading-6 text-ink-muted">
                   Adicione colaboradores a um grupo para facilitar relatórios e futuras trilhas obrigatórias.
                 </p>
 
                 <div className="mt-5 grid gap-4">
                   <label className="grid gap-2">
-                    <span className="text-sm font-bold text-zinc-300">Grupo</span>
+                    <span className="text-sm font-bold text-ink-soft">Grupo</span>
                     <select
                       value={selectedGroupId}
                       onChange={(event) => setSelectedGroupId(event.target.value)}
-                      className="rounded-2xl border border-[#2d3a52] bg-[#080c18] px-4 py-3 text-white outline-none focus:border-[#f36b2a]"
+                      className="rounded-2xl border border-line bg-surface-muted px-4 py-3 text-ink outline-none focus:border-brand focus:ring-2 focus:ring-brand/15"
                     >
                       <option value="">Selecione</option>
                       {groups.map((group) => (
@@ -419,11 +419,11 @@ export default function AdminGroupsPage() {
                   </label>
 
                   <label className="grid gap-2">
-                    <span className="text-sm font-bold text-zinc-300">Usuário</span>
+                    <span className="text-sm font-bold text-ink-soft">Usuário</span>
                     <select
                       value={selectedUserId}
                       onChange={(event) => setSelectedUserId(event.target.value)}
-                      className="rounded-2xl border border-[#2d3a52] bg-[#080c18] px-4 py-3 text-white outline-none focus:border-[#f36b2a]"
+                      className="rounded-2xl border border-line bg-surface-muted px-4 py-3 text-ink outline-none focus:border-brand focus:ring-2 focus:ring-brand/15"
                     >
                       <option value="">Selecione</option>
                       {profiles.map((profile) => (
@@ -437,7 +437,7 @@ export default function AdminGroupsPage() {
                   <button
                     type="button"
                     onClick={addMember}
-                    className="rounded-full bg-[#f36b2a] px-6 py-4 text-sm font-black text-white hover:bg-[#ff6a24]"
+                    className="rounded-full bg-brand px-6 py-4 text-sm font-bold text-white hover:bg-brand-strong"
                   >
                     Vincular usuário ao grupo
                   </button>
@@ -445,11 +445,11 @@ export default function AdminGroupsPage() {
               </section>
             </div>
 
-            <section className="rounded-[2rem] border border-[#2d3a52] bg-[#1b2435]/90 p-5 shadow-2xl md:p-7">
+            <section className="rounded-[2rem] border border-line bg-surface p-5 shadow-sm md:p-7">
               <div className="mb-5 flex flex-col justify-between gap-4 md:flex-row md:items-center">
                 <div>
-                  <h2 className="text-2xl font-black">Grupos cadastrados</h2>
-                  <p className="mt-1 text-sm text-zinc-400">
+                  <h2 className="text-2xl font-bold">Grupos cadastrados</h2>
+                  <p className="mt-1 text-sm text-ink-muted">
                     {filteredGroups.length} de {groups.length} grupo(s).
                   </p>
                 </div>
@@ -457,7 +457,7 @@ export default function AdminGroupsPage() {
                 <input
                   value={search}
                   onChange={(event) => setSearch(event.target.value)}
-                  className="rounded-2xl border border-[#2d3a52] bg-[#080c18] px-4 py-3 text-white outline-none focus:border-[#f36b2a]"
+                  className="rounded-2xl border border-line bg-surface-muted px-4 py-3 text-ink outline-none focus:border-brand focus:ring-2 focus:ring-brand/15"
                   placeholder="Buscar grupo"
                 />
               </div>
@@ -469,25 +469,25 @@ export default function AdminGroupsPage() {
                   return (
                     <article
                       key={group.id}
-                      className="rounded-3xl border border-[#2d3a52] bg-[#080c18]/60 p-5"
+                      className="rounded-3xl border border-line bg-surface-muted p-5"
                     >
                       <div className="flex flex-col justify-between gap-4 md:flex-row md:items-start">
                         <div className="min-w-0">
-                          <h3 className="break-words text-xl font-black">{group.name}</h3>
-                          <p className="mt-2 text-sm leading-6 text-zinc-400">
+                          <h3 className="break-words text-xl font-bold">{group.name}</h3>
+                          <p className="mt-2 text-sm leading-6 text-ink-muted">
                             {group.description || 'Sem descrição cadastrada.'}
                           </p>
                           <div className="mt-3 flex flex-wrap gap-2">
                             <span
                               className={`inline-flex rounded-full border px-3 py-1 text-xs font-bold ${
                                 group.is_active
-                                  ? 'border-green-500/40 bg-green-500/10 text-green-200'
-                                  : 'border-zinc-500/40 bg-zinc-500/10 text-zinc-300'
+                                  ? 'border-green-200 bg-green-50 text-green-800'
+                                  : 'border-line bg-surface-muted text-ink-soft'
                               }`}
                             >
                               {group.is_active ? 'Ativo' : 'Inativo'}
                             </span>
-                            <span className="inline-flex rounded-full border border-[#2d3a52] bg-white/5 px-3 py-1 text-xs font-bold text-zinc-300">
+                            <span className="inline-flex rounded-full border border-line bg-surface-muted px-3 py-1 text-xs font-bold text-ink-soft">
                               {groupMembers.length} membro(s)
                             </span>
                           </div>
@@ -497,14 +497,14 @@ export default function AdminGroupsPage() {
                           <button
                             type="button"
                             onClick={() => editGroup(group)}
-                            className="rounded-full border border-[#2d3a52] bg-white/5 px-4 py-2 text-xs font-bold text-zinc-300 hover:border-[#f36b2a]"
+                            className="rounded-full border border-line bg-surface-muted px-4 py-2 text-xs font-bold text-ink-soft hover:border-brand"
                           >
                             Editar
                           </button>
                           <button
                             type="button"
                             onClick={() => toggleGroup(group)}
-                            className="rounded-full border border-[#2d3a52] bg-white/5 px-4 py-2 text-xs font-bold text-zinc-300 hover:border-[#f36b2a]"
+                            className="rounded-full border border-line bg-surface-muted px-4 py-2 text-xs font-bold text-ink-soft hover:border-brand"
                           >
                             {group.is_active ? 'Inativar' : 'Ativar'}
                           </button>
@@ -519,13 +519,13 @@ export default function AdminGroupsPage() {
                             return (
                               <div
                                 key={member.id}
-                                className="flex flex-col justify-between gap-3 rounded-2xl border border-[#2d3a52] bg-[#101827] p-3 text-sm md:flex-row md:items-center"
+                                className="flex flex-col justify-between gap-3 rounded-2xl border border-line bg-surface-muted p-3 text-sm md:flex-row md:items-center"
                               >
                                 <div className="min-w-0">
-                                  <p className="truncate font-bold text-white">
+                                  <p className="truncate font-bold text-ink">
                                     {profile?.full_name || 'Usuário sem nome'}
                                   </p>
-                                  <p className="truncate text-xs text-zinc-400">
+                                  <p className="truncate text-xs text-ink-muted">
                                     {profile?.email || 'E-mail não informado'}
                                   </p>
                                 </div>
@@ -533,7 +533,7 @@ export default function AdminGroupsPage() {
                                 <button
                                   type="button"
                                   onClick={() => removeMember(member)}
-                                  className="rounded-full border border-red-500/40 bg-red-500/10 px-3 py-2 text-xs font-bold text-red-200"
+                                  className="rounded-full border border-red-200 bg-red-50 px-3 py-2 text-xs font-bold text-red-700"
                                 >
                                   Remover
                                 </button>

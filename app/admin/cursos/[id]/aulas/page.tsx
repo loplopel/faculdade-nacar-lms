@@ -140,7 +140,7 @@ function AdminContentPreview({
 
   if (!contentUrl && !textContent) {
     return (
-      <div className="rounded-3xl border border-dashed border-[#2d3a52] bg-[#080c18]/50 p-5 text-sm text-zinc-500">
+      <div className="rounded-3xl border border-dashed border-line bg-surface-muted p-5 text-sm text-ink-muted">
         A prévia aparece aqui quando você preencher texto ou link.
       </div>
     );
@@ -149,7 +149,7 @@ function AdminContentPreview({
   if (contentType === 'video' && contentUrl) {
     if (youtubeId) {
       return (
-        <div className="overflow-hidden rounded-3xl border border-[#2d3a52] bg-black">
+        <div className="overflow-hidden rounded-3xl border border-line bg-black">
           <iframe
             src={`https://www.youtube.com/embed/${youtubeId}`}
             title="Prévia do vídeo"
@@ -163,7 +163,7 @@ function AdminContentPreview({
 
     if (isMp4(contentUrl)) {
       return (
-        <div className="overflow-hidden rounded-3xl border border-[#2d3a52] bg-black">
+        <div className="overflow-hidden rounded-3xl border border-line bg-black">
           <video
             key={contentUrl}
             controls
@@ -181,7 +181,7 @@ function AdminContentPreview({
 
   if (contentType === 'pdf' && contentUrl) {
     return (
-      <div className="overflow-hidden rounded-3xl border border-[#2d3a52] bg-[#080c18]">
+      <div className="overflow-hidden rounded-3xl border border-line bg-surface-muted">
         <iframe
           src={contentUrl}
           title="Prévia do PDF"
@@ -193,7 +193,7 @@ function AdminContentPreview({
 
   if (contentType === 'image' && contentUrl) {
     return (
-      <div className="overflow-hidden rounded-3xl border border-[#2d3a52] bg-[#080c18]">
+      <div className="overflow-hidden rounded-3xl border border-line bg-surface-muted">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={contentUrl}
@@ -211,14 +211,14 @@ function AdminContentPreview({
           href={contentUrl}
           target="_blank"
           rel="noreferrer"
-          className="inline-flex rounded-full border border-[#f36b2a]/40 bg-[#f36b2a]/10 px-5 py-3 text-sm font-bold text-[#f36b2a] hover:bg-[#f36b2a]/20"
+          className="inline-flex rounded-full border border-accent/50 bg-accent-soft px-5 py-3 text-sm font-bold text-brand hover:bg-brand-soft"
         >
           Abrir link do conteúdo
         </a>
       )}
 
       {textContent && (
-        <div className="max-h-[420px] overflow-auto whitespace-pre-wrap rounded-3xl border border-[#2d3a52] bg-[#080c18]/70 p-5 text-sm leading-7 text-zinc-300">
+        <div className="max-h-[420px] overflow-auto whitespace-pre-wrap rounded-3xl border border-line bg-surface-muted p-5 text-sm leading-7 text-ink-soft">
           {textContent}
         </div>
       )}
@@ -512,8 +512,8 @@ export default function AdminCourseLessonsPage() {
 
   if (loading) {
     return (
-      <main className="min-h-screen p-6 text-white md:p-10">
-        <div className="rounded-3xl border border-[#2d3a52] bg-[#1b2435]/80 p-6">
+      <main className="min-h-screen p-6 text-ink md:p-10">
+        <div className="rounded-3xl border border-line bg-surface p-6">
           Carregando curso e aulas...
         </div>
       </main>
@@ -521,20 +521,20 @@ export default function AdminCourseLessonsPage() {
   }
 
   return (
-    <main className="min-h-screen p-6 text-white md:p-10">
+    <main className="min-h-screen p-6 text-ink md:p-10">
       <div className="mx-auto max-w-7xl">
-        <section className="mb-8 rounded-[2rem] border border-[#2d3a52] bg-[#1b2435]/90 p-8 shadow-2xl">
+        <section className="mb-8 rounded-[2rem] border border-line bg-surface p-8 shadow-sm">
           <div className="flex flex-col justify-between gap-4 md:flex-row md:items-start">
             <div>
-              <p className="text-sm uppercase tracking-[0.35em] text-[#f36b2a]">
+              <p className="text-sm uppercase tracking-[0.35em] text-brand">
                 Administração de aulas
               </p>
 
-              <h1 className="mt-4 text-4xl font-black md:text-5xl">
+              <h1 className="mt-4 text-4xl font-bold md:text-5xl">
                 {course?.title}
               </h1>
 
-              <p className="mt-4 text-zinc-400">
+              <p className="mt-4 text-ink-muted">
                 Crie, edite, exclua, organize e visualize as aulas deste curso.
               </p>
             </div>
@@ -542,14 +542,14 @@ export default function AdminCourseLessonsPage() {
             <div className="flex flex-wrap gap-3">
               <a
                 href="/admin/cursos"
-                className="rounded-full border border-[#2d3a52] bg-white/5 px-5 py-3 text-sm font-bold text-zinc-300 hover:border-[#f36b2a] hover:text-white"
+                className="rounded-full border border-line bg-surface-muted px-5 py-3 text-sm font-bold text-ink-soft hover:border-brand hover:text-brand"
               >
                 Cursos admin
               </a>
 
               <a
                 href="/cursos"
-                className="rounded-full border border-[#2d3a52] bg-white/5 px-5 py-3 text-sm font-bold text-zinc-300 hover:border-[#f36b2a] hover:text-white"
+                className="rounded-full border border-line bg-surface-muted px-5 py-3 text-sm font-bold text-ink-soft hover:border-brand hover:text-brand"
               >
                 Meus cursos
               </a>
@@ -557,7 +557,7 @@ export default function AdminCourseLessonsPage() {
               {course?.slug && (
                 <a
                   href={`/cursos/${course.slug}`}
-                  className="rounded-full border border-[#2d3a52] bg-white/5 px-5 py-3 text-sm font-bold text-zinc-300 hover:border-[#f36b2a] hover:text-white"
+                  className="rounded-full border border-line bg-surface-muted px-5 py-3 text-sm font-bold text-ink-soft hover:border-brand hover:text-brand"
                 >
                   Ver curso
                 </a>
@@ -567,26 +567,26 @@ export default function AdminCourseLessonsPage() {
         </section>
 
         {successMessage && (
-          <div className="mb-6 rounded-3xl border border-green-500/40 bg-green-500/10 p-5 text-green-200">
+          <div className="mb-6 rounded-3xl border border-green-200 bg-green-50 p-5 text-green-800">
             {successMessage}
           </div>
         )}
 
         {errorMessage && (
-          <div className="mb-6 rounded-3xl border border-red-500/40 bg-red-500/10 p-5 text-red-200">
+          <div className="mb-6 rounded-3xl border border-red-200 bg-red-50 p-5 text-red-700">
             {errorMessage}
           </div>
         )}
 
         <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_minmax(360px,460px)]">
-          <section className="rounded-[2rem] border border-[#2d3a52] bg-[#1b2435]/90 p-8 shadow-2xl">
+          <section className="rounded-[2rem] border border-line bg-surface p-8 shadow-sm">
             <div className="mb-6 flex flex-col justify-between gap-3 md:flex-row md:items-center">
               <div>
-                <h2 className="text-2xl font-black">
+                <h2 className="text-2xl font-bold">
                   {editingLessonId ? 'Editar aula' : 'Nova aula'}
                 </h2>
 
-                <p className="mt-2 text-sm text-zinc-400">
+                <p className="mt-2 text-sm text-ink-muted">
                   {editingLessonId
                     ? 'Atualize os dados da aula selecionada.'
                     : 'Preencha os dados para criar uma nova aula.'}
@@ -601,7 +601,7 @@ export default function AdminCourseLessonsPage() {
                     setSuccessMessage('');
                     setErrorMessage('');
                   }}
-                  className="rounded-full border border-[#2d3a52] bg-white/5 px-5 py-3 text-sm font-bold text-zinc-300 hover:border-[#f36b2a] hover:text-white"
+                  className="rounded-full border border-line bg-surface-muted px-5 py-3 text-sm font-bold text-ink-soft hover:border-brand hover:text-brand"
                 >
                   Cancelar edição
                 </button>
@@ -610,33 +610,33 @@ export default function AdminCourseLessonsPage() {
 
             <div className="grid gap-5">
               <label className="grid gap-2">
-                <span className="text-sm font-bold text-zinc-300">Título da aula</span>
+                <span className="text-sm font-bold text-ink-soft">Título da aula</span>
                 <input
                   value={title}
                   onChange={(event) => setTitle(event.target.value)}
-                  className="rounded-2xl border border-[#2d3a52] bg-[#080c18] px-4 py-3 text-white outline-none focus:border-[#f36b2a]"
+                  className="rounded-2xl border border-line bg-surface-muted px-4 py-3 text-ink outline-none focus:border-brand focus:ring-2 focus:ring-brand/15"
                   placeholder="Ex.: Aula 1 - Introdução"
                 />
               </label>
 
               <label className="grid gap-2">
-                <span className="text-sm font-bold text-zinc-300">Descrição da aula</span>
+                <span className="text-sm font-bold text-ink-soft">Descrição da aula</span>
                 <textarea
                   value={description}
                   onChange={(event) => setDescription(event.target.value)}
                   rows={3}
-                  className="rounded-2xl border border-[#2d3a52] bg-[#080c18] px-4 py-3 text-white outline-none focus:border-[#f36b2a]"
+                  className="rounded-2xl border border-line bg-surface-muted px-4 py-3 text-ink outline-none focus:border-brand focus:ring-2 focus:ring-brand/15"
                   placeholder="Resumo breve da aula"
                 />
               </label>
 
               <div className="grid gap-5 md:grid-cols-3">
                 <label className="grid gap-2">
-                  <span className="text-sm font-bold text-zinc-300">Tipo de conteúdo</span>
+                  <span className="text-sm font-bold text-ink-soft">Tipo de conteúdo</span>
                   <select
                     value={contentType}
                     onChange={(event) => setContentType(event.target.value as ContentType)}
-                    className="rounded-2xl border border-[#2d3a52] bg-[#080c18] px-4 py-3 text-white outline-none focus:border-[#f36b2a]"
+                    className="rounded-2xl border border-line bg-surface-muted px-4 py-3 text-ink outline-none focus:border-brand focus:ring-2 focus:ring-brand/15"
                   >
                     {contentTypes.map((type) => (
                       <option key={type.value} value={type.value}>
@@ -647,43 +647,43 @@ export default function AdminCourseLessonsPage() {
                 </label>
 
                 <label className="grid gap-2">
-                  <span className="text-sm font-bold text-zinc-300">Duração em minutos</span>
+                  <span className="text-sm font-bold text-ink-soft">Duração em minutos</span>
                   <input
                     value={durationMinutes}
                     onChange={(event) => setDurationMinutes(event.target.value)}
                     type="number"
                     min="0"
-                    className="rounded-2xl border border-[#2d3a52] bg-[#080c18] px-4 py-3 text-white outline-none focus:border-[#f36b2a]"
+                    className="rounded-2xl border border-line bg-surface-muted px-4 py-3 text-ink outline-none focus:border-brand focus:ring-2 focus:ring-brand/15"
                   />
                 </label>
 
                 <label className="grid gap-2">
-                  <span className="text-sm font-bold text-zinc-300">Ordem</span>
+                  <span className="text-sm font-bold text-ink-soft">Ordem</span>
                   <input
                     value={orderIndex}
                     onChange={(event) => setOrderIndex(event.target.value)}
                     type="number"
                     min="1"
-                    className="rounded-2xl border border-[#2d3a52] bg-[#080c18] px-4 py-3 text-white outline-none focus:border-[#f36b2a]"
+                    className="rounded-2xl border border-line bg-surface-muted px-4 py-3 text-ink outline-none focus:border-brand focus:ring-2 focus:ring-brand/15"
                   />
                 </label>
               </div>
 
               {selectedType?.helper && (
-                <div className="rounded-3xl border border-[#2d3a52] bg-[#080c18]/60 p-4 text-sm leading-6 text-zinc-400">
-                  <strong className="text-zinc-200">{selectedType.label}:</strong> {selectedType.helper}
+                <div className="rounded-3xl border border-line bg-surface-muted p-4 text-sm leading-6 text-ink-muted">
+                  <strong className="text-ink">{selectedType.label}:</strong> {selectedType.helper}
                 </div>
               )}
 
               {contentType !== 'text' && (
-                <div className="rounded-3xl border border-[#2d3a52] bg-[#080c18]/60 p-5">
+                <div className="rounded-3xl border border-line bg-surface-muted p-5">
                   <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
                     <div>
-                      <p className="text-sm font-black text-white">Upload direto para o Supabase Storage</p>
-                      <p className="mt-1 text-sm leading-6 text-zinc-400">
+                      <p className="text-sm font-bold text-ink">Upload direto para o Supabase Storage</p>
+                      <p className="mt-1 text-sm leading-6 text-ink-muted">
                         Envie vídeo, PDF, imagem ou material. O link público será preenchido automaticamente.
                       </p>
-                      <p className="mt-2 text-xs font-bold text-[#ffb088]">
+                      <p className="mt-2 text-xs font-bold text-accent-ink">
                         Bucket: {getBucketByContentType(contentType)}
                       </p>
                     </div>
@@ -701,14 +701,14 @@ export default function AdminCourseLessonsPage() {
                                 ? 'image/*'
                                 : undefined
                         }
-                        className="rounded-2xl border border-[#2d3a52] bg-[#080c18] px-4 py-3 text-sm text-zinc-300 file:mr-4 file:rounded-full file:border-0 file:bg-[#f36b2a] file:px-4 file:py-2 file:text-sm file:font-bold file:text-white"
+                        className="rounded-2xl border border-line bg-surface-muted px-4 py-3 text-sm text-ink-soft file:mr-4 file:rounded-full file:border-0 file:bg-brand file:px-4 file:py-2 file:text-sm file:font-bold file:text-white"
                       />
 
                       <button
                         type="button"
                         onClick={handleUploadFile}
                         disabled={uploading || !uploadFile}
-                        className="rounded-full border border-[#f36b2a]/40 bg-[#f36b2a]/10 px-5 py-3 text-sm font-bold text-[#ffb088] hover:bg-[#f36b2a]/20 disabled:cursor-not-allowed disabled:opacity-50"
+                        className="rounded-full border border-accent/50 bg-accent-soft px-5 py-3 text-sm font-bold text-accent-ink hover:bg-brand-soft disabled:cursor-not-allowed disabled:opacity-50"
                       >
                         {uploading ? 'Enviando...' : 'Enviar arquivo'}
                       </button>
@@ -718,28 +718,28 @@ export default function AdminCourseLessonsPage() {
               )}
 
               <label className="grid gap-2">
-                <span className="text-sm font-bold text-zinc-300">Link do conteúdo</span>
+                <span className="text-sm font-bold text-ink-soft">Link do conteúdo</span>
                 <input
                   value={contentUrl}
                   onChange={(event) => setContentUrl(event.target.value)}
-                  className="rounded-2xl border border-[#2d3a52] bg-[#080c18] px-4 py-3 text-white outline-none focus:border-[#f36b2a]"
+                  className="rounded-2xl border border-line bg-surface-muted px-4 py-3 text-ink outline-none focus:border-brand focus:ring-2 focus:ring-brand/15"
                   placeholder="Link de vídeo, PDF, imagem ou material"
                 />
               </label>
 
               <label className="grid gap-2">
-                <span className="text-sm font-bold text-zinc-300">Texto da aula</span>
+                <span className="text-sm font-bold text-ink-soft">Texto da aula</span>
                 <textarea
                   value={textContent}
                   onChange={(event) => setTextContent(event.target.value)}
                   rows={10}
-                  className="rounded-2xl border border-[#2d3a52] bg-[#080c18] px-4 py-3 text-white outline-none focus:border-[#f36b2a]"
+                  className="rounded-2xl border border-line bg-surface-muted px-4 py-3 text-ink outline-none focus:border-brand focus:ring-2 focus:ring-brand/15"
                   placeholder="Conteúdo textual da aula"
                 />
               </label>
 
               <div>
-                <p className="mb-3 text-sm font-bold text-zinc-300">Prévia do conteúdo</p>
+                <p className="mb-3 text-sm font-bold text-ink-soft">Prévia do conteúdo</p>
                 <AdminContentPreview
                   contentType={contentType}
                   contentUrl={contentUrl.trim()}
@@ -752,7 +752,7 @@ export default function AdminCourseLessonsPage() {
                   type="button"
                   onClick={handleSaveLesson}
                   disabled={saving}
-                  className="rounded-full bg-[#f36b2a] px-6 py-4 text-sm font-black text-white shadow-[0_0_20px_rgba(243,107,42,0.25)] hover:bg-[#ff6a24] disabled:cursor-not-allowed disabled:opacity-60"
+                  className="rounded-full bg-brand px-6 py-4 text-sm font-bold text-white shadow-sm hover:bg-brand-strong disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {saving
                     ? 'Salvando...'
@@ -764,7 +764,7 @@ export default function AdminCourseLessonsPage() {
                 <button
                   type="button"
                   onClick={() => resetForm(lessons.length + 1)}
-                  className="rounded-full border border-[#2d3a52] bg-white/5 px-6 py-4 text-sm font-bold text-zinc-300 hover:border-[#f36b2a] hover:text-white"
+                  className="rounded-full border border-line bg-surface-muted px-6 py-4 text-sm font-bold text-ink-soft hover:border-brand hover:text-brand"
                 >
                   Limpar formulário
                 </button>
@@ -772,11 +772,11 @@ export default function AdminCourseLessonsPage() {
             </div>
           </section>
 
-          <section className="rounded-[2rem] border border-[#2d3a52] bg-[#1b2435]/90 p-6 shadow-2xl">
+          <section className="rounded-[2rem] border border-line bg-surface p-6 shadow-sm">
             <div className="flex items-center justify-between gap-3">
               <div>
-                <h2 className="text-2xl font-black">Aulas cadastradas</h2>
-                <p className="mt-1 text-sm text-zinc-400">
+                <h2 className="text-2xl font-bold">Aulas cadastradas</h2>
+                <p className="mt-1 text-sm text-ink-muted">
                   {lessons.length} aula(s) neste curso
                 </p>
               </div>
@@ -784,7 +784,7 @@ export default function AdminCourseLessonsPage() {
 
             <div className="mt-6 space-y-4">
               {lessons.length === 0 && (
-                <div className="rounded-3xl border border-dashed border-[#2d3a52] p-6 text-zinc-400">
+                <div className="rounded-3xl border border-dashed border-line p-6 text-ink-muted">
                   Nenhuma aula cadastrada ainda.
                 </div>
               )}
@@ -794,19 +794,19 @@ export default function AdminCourseLessonsPage() {
                   key={lesson.id}
                   className={`rounded-3xl border p-5 ${
                     editingLessonId === lesson.id
-                      ? 'border-[#f36b2a] bg-[#f36b2a]/10'
-                      : 'border-[#2d3a52] bg-[#080c18]/70'
+                      ? 'border-brand bg-accent-soft'
+                      : 'border-line bg-surface-muted'
                   }`}
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <p className="text-xs uppercase tracking-[0.25em] text-[#f36b2a]">
+                      <p className="text-xs uppercase tracking-[0.25em] text-brand">
                         Aula {lesson.order_index}
                       </p>
 
-                      <h3 className="mt-2 font-black">{lesson.title}</h3>
+                      <h3 className="mt-2 font-bold">{lesson.title}</h3>
 
-                      <p className="mt-2 text-sm text-zinc-400">
+                      <p className="mt-2 text-sm text-ink-muted">
                         Tipo: {getContentTypeLabel(lesson.content_type)} • {lesson.duration_minutes || 0} min
                       </p>
                     </div>
@@ -816,7 +816,7 @@ export default function AdminCourseLessonsPage() {
                         type="button"
                         onClick={() => handleMoveLesson(lesson, 'up')}
                         disabled={index === 0 || movingLessonId === lesson.id}
-                        className="rounded-full border border-[#2d3a52] bg-white/5 px-3 py-2 text-xs font-bold text-zinc-300 hover:border-[#f36b2a] disabled:cursor-not-allowed disabled:opacity-40"
+                        className="rounded-full border border-line bg-surface-muted px-3 py-2 text-xs font-bold text-ink-soft hover:border-brand disabled:cursor-not-allowed disabled:opacity-40"
                         title="Mover para cima"
                       >
                         ↑
@@ -826,7 +826,7 @@ export default function AdminCourseLessonsPage() {
                         type="button"
                         onClick={() => handleMoveLesson(lesson, 'down')}
                         disabled={index === lessons.length - 1 || movingLessonId === lesson.id}
-                        className="rounded-full border border-[#2d3a52] bg-white/5 px-3 py-2 text-xs font-bold text-zinc-300 hover:border-[#f36b2a] disabled:cursor-not-allowed disabled:opacity-40"
+                        className="rounded-full border border-line bg-surface-muted px-3 py-2 text-xs font-bold text-ink-soft hover:border-brand disabled:cursor-not-allowed disabled:opacity-40"
                         title="Mover para baixo"
                       >
                         ↓
@@ -835,7 +835,7 @@ export default function AdminCourseLessonsPage() {
                   </div>
 
                   {lesson.description && (
-                    <p className="mt-3 text-sm leading-6 text-zinc-400">
+                    <p className="mt-3 text-sm leading-6 text-ink-muted">
                       {lesson.description}
                     </p>
                   )}
@@ -845,7 +845,7 @@ export default function AdminCourseLessonsPage() {
                       href={lesson.content_url}
                       target="_blank"
                       rel="noreferrer"
-                      className="mt-4 inline-flex text-sm font-bold text-[#f36b2a] hover:text-[#ff6a24]"
+                      className="mt-4 inline-flex text-sm font-bold text-brand hover:text-brand-strong"
                     >
                       Abrir conteúdo
                     </a>
@@ -855,7 +855,7 @@ export default function AdminCourseLessonsPage() {
                     {course?.slug && (
                       <a
                         href={`/cursos/${course.slug}/aulas/${lesson.id}`}
-                        className="rounded-full border border-[#2d3a52] bg-white/5 px-4 py-3 text-center text-sm font-bold text-zinc-200 hover:border-[#f36b2a] hover:text-white"
+                        className="rounded-full border border-line bg-surface-muted px-4 py-3 text-center text-sm font-bold text-ink hover:border-brand hover:text-brand"
                       >
                         Visualizar
                       </a>
@@ -864,7 +864,7 @@ export default function AdminCourseLessonsPage() {
                     <button
                       type="button"
                       onClick={() => handleEditLesson(lesson)}
-                      className="rounded-full border border-[#2d3a52] bg-white/5 px-4 py-3 text-sm font-bold text-zinc-200 hover:border-[#f36b2a] hover:text-white"
+                      className="rounded-full border border-line bg-surface-muted px-4 py-3 text-sm font-bold text-ink hover:border-brand hover:text-brand"
                     >
                       Editar
                     </button>
@@ -873,7 +873,7 @@ export default function AdminCourseLessonsPage() {
                       type="button"
                       onClick={() => handleDeleteLesson(lesson)}
                       disabled={deletingLessonId === lesson.id}
-                      className="rounded-full border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm font-bold text-red-200 hover:bg-red-500/20 disabled:cursor-not-allowed disabled:opacity-60"
+                      className="rounded-full border border-red-200 bg-red-50 px-4 py-3 text-sm font-bold text-red-700 hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-60"
                     >
                       {deletingLessonId === lesson.id ? 'Excluindo...' : 'Excluir'}
                     </button>

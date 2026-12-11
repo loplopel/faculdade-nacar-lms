@@ -106,8 +106,8 @@ export default function CertificadosPage() {
 
   if (loading) {
     return (
-      <main className="min-h-screen p-6 text-white md:p-10">
-        <div className="rounded-3xl border border-[#2d3a52] bg-[#1b2435]/80 p-6">
+      <main className="min-h-screen p-6 text-ink md:p-10">
+        <div className="rounded-3xl border border-line bg-surface p-6">
           Carregando certificados...
         </div>
       </main>
@@ -115,52 +115,52 @@ export default function CertificadosPage() {
   }
 
   return (
-    <main className="min-h-screen p-6 text-white md:p-10">
+    <main className="min-h-screen p-6 text-ink md:p-10">
       <div className="mx-auto max-w-7xl">
-        <section className="mb-8 rounded-[2rem] border border-[#2d3a52] bg-[#1b2435]/90 p-8 shadow-2xl">
-          <p className="text-sm uppercase tracking-[0.35em] text-[#f36b2a]">
+        <section className="mb-8 rounded-[2rem] border border-line bg-surface p-8 shadow-sm">
+          <p className="text-sm uppercase tracking-[0.35em] text-brand">
             Faculdade Nacar
           </p>
 
-          <h1 className="mt-4 text-4xl font-black md:text-5xl">
+          <h1 className="mt-4 text-4xl font-bold md:text-5xl">
             Meus certificados
           </h1>
 
-          <p className="mt-3 max-w-3xl text-zinc-300">
+          <p className="mt-3 max-w-3xl text-ink-soft">
             Consulte os certificados emitidos após a conclusão e aprovação nos
             treinamentos da Faculdade Nacar.
           </p>
         </section>
 
         {errorMessage && (
-          <div className="mb-6 rounded-3xl border border-red-500/40 bg-red-500/10 p-5 text-sm text-red-200">
+          <div className="mb-6 rounded-3xl border border-red-200 bg-red-50 p-5 text-sm text-red-700">
             {errorMessage}
           </div>
         )}
 
-        <section className="rounded-3xl border border-[#2d3a52] bg-[#1b2435]/80 p-6 shadow-xl">
+        <section className="rounded-3xl border border-line bg-surface p-6 shadow-xl">
           <div className="mb-6 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
             <div>
-              <h2 className="text-2xl font-black">Certificados emitidos</h2>
-              <p className="mt-1 text-sm text-zinc-400">
+              <h2 className="text-2xl font-bold">Certificados emitidos</h2>
+              <p className="mt-1 text-sm text-ink-muted">
                 Total encontrado: {certificates.length}
               </p>
             </div>
 
             <a
               href="/cursos"
-              className="rounded-2xl border border-[#2d3a52] bg-white/5 px-5 py-3 text-center text-sm font-bold text-zinc-300 hover:border-[#f36b2a] hover:text-white"
+              className="rounded-2xl border border-line bg-surface-muted px-5 py-3 text-center text-sm font-bold text-ink-soft hover:border-brand hover:text-brand"
             >
               Ver cursos
             </a>
           </div>
 
           {certificates.length === 0 ? (
-            <div className="rounded-3xl border border-[#f36b2a]/30 bg-[#f36b2a]/10 p-6">
-              <p className="font-bold text-[#ffb088]">
+            <div className="rounded-3xl border border-accent/40 bg-accent-soft p-6">
+              <p className="font-bold text-accent-ink">
                 Nenhum certificado encontrado ainda.
               </p>
-              <p className="mt-2 text-sm leading-6 text-zinc-300">
+              <p className="mt-2 text-sm leading-6 text-ink-soft">
                 Para gerar um certificado, conclua as aulas do curso e seja
                 aprovado na prova final.
               </p>
@@ -174,34 +174,34 @@ export default function CertificadosPage() {
                 return (
                   <article
                     key={certificate.id}
-                    className="rounded-3xl border border-[#2d3a52] bg-[#080c18]/70 p-6 shadow-xl"
+                    className="rounded-3xl border border-line bg-surface-muted p-6 shadow-xl"
                   >
                     <div className="mb-5 flex items-start justify-between gap-4">
                       <div>
-                        <p className="text-xs font-bold uppercase tracking-[0.25em] text-[#f36b2a]">
+                        <p className="text-xs font-bold uppercase tracking-[0.25em] text-brand">
                           Certificado
                         </p>
 
-                        <h3 className="mt-3 text-xl font-black">
+                        <h3 className="mt-3 text-xl font-bold">
                           {course?.title || 'Curso não encontrado'}
                         </h3>
                       </div>
 
-                      <span className="rounded-full bg-emerald-500/10 px-3 py-1 text-xs font-bold text-emerald-300">
+                      <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700">
                         Emitido
                       </span>
                     </div>
 
-                    <div className="space-y-3 rounded-2xl border border-[#2d3a52] bg-[#1b2435]/70 p-4 text-sm text-zinc-300">
+                    <div className="space-y-3 rounded-2xl border border-line bg-surface-muted p-4 text-sm text-ink-soft">
                       <p>
-                        <span className="font-bold text-zinc-100">
+                        <span className="font-bold text-ink">
                           Colaborador:
                         </span>{' '}
                         {profile?.full_name || profile?.email || 'Usuário logado'}
                       </p>
 
                       <p>
-                        <span className="font-bold text-zinc-100">
+                        <span className="font-bold text-ink">
                           Emissão:
                         </span>{' '}
                         {formatDate(certificate.issued_at)}
@@ -211,7 +211,7 @@ export default function CertificadosPage() {
                     <div className="mt-6 flex flex-col gap-3">
                       <a
                         href={`/certificados/${certificate.id}`}
-                        className="rounded-2xl bg-[#f36b2a] px-5 py-3 text-center text-sm font-black text-white shadow-[0_0_24px_rgba(243,107,42,0.3)] hover:bg-[#ff6a24]"
+                        className="rounded-2xl bg-brand px-5 py-3 text-center text-sm font-bold text-white shadow-sm hover:bg-brand-strong"
                       >
                         Ver certificado
                       </a>
@@ -219,7 +219,7 @@ export default function CertificadosPage() {
                       {course?.slug && (
                         <a
                           href={`/cursos/${course.slug}`}
-                          className="rounded-2xl border border-[#2d3a52] bg-white/5 px-5 py-3 text-center text-sm font-bold text-zinc-300 hover:border-[#f36b2a] hover:text-white"
+                          className="rounded-2xl border border-line bg-surface-muted px-5 py-3 text-center text-sm font-bold text-ink-soft hover:border-brand hover:text-brand"
                         >
                           Ver curso
                         </a>

@@ -1,26 +1,13 @@
 ROADMAP FACULDADE NACAR LMS
 
-v1.9 — Trilhas obrigatórias por loja, cargo, grupo e perfil
-- Tela /admin/trilhas
-- Regras de público
-- Cursos vinculados à trilha
-- Matrícula automática
+v3.0/v3.1 — ENTREGUE
+- Blindagem de seguranca (perfis, provas no servidor, certificados, APIs, headers)
+- Layout no padrao Grupo Nacar
+- Home do aluno, relatorios executivos, validacao de certificado, notificacoes, prazos
 
-v2.0 — Segurança e produção real
-- RLS no Supabase
-- Políticas por perfil
-- Domínio oficial faculdade.nacar.com.br
-- Melhor controle de Storage
-- API segura para criação de usuário Auth + profile
-
-v2.1 — Experiência premium do aluno
-- Home do aluno mais forte
-- Trilha obrigatória destacada
-- Próximas aulas
-- Notificações e pendências
-
-v2.2 — Relatórios executivos
-- Exportação CSV
-- Indicadores por loja/cargo/grupo
-- Ranking de conclusão
-- Prazos e atrasos
+PROXIMOS PASSOS SUGERIDOS
+- Storage privado com links assinados (hoje os buckets publicos abrem por link)
+- Sessao em cookies (@supabase/ssr) para proteger as rotas tambem no servidor
+- Gestor ver apenas a propria loja (hoje ve todos os colaboradores)
+- E-mail automatico de prazo vencendo (Supabase Edge Function + agendamento)
+- Recuperacao de senha pelo proprio colaborador

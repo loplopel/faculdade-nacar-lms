@@ -21,6 +21,7 @@ type Certificate = {
   user_id: string;
   course_id: string;
   issued_at: string | null;
+  verification_code?: string | null;
   courses: CourseInfo | CourseInfo[] | null;
   profiles: ProfileInfo | ProfileInfo[] | null;
 };
@@ -61,10 +62,7 @@ export default function CertificateDetailPage() {
       const { data, error } = await supabase
         .from('certificates')
         .select(`
-          id,
-          user_id,
-          course_id,
-          issued_at,
+          *,
           courses (
             title,
             slug
@@ -94,8 +92,8 @@ export default function CertificateDetailPage() {
 
   if (loading) {
     return (
-      <main className="min-h-screen p-6 text-white md:p-10">
-        <div className="rounded-3xl border border-[#2d3a52] bg-[#1b2435]/80 p-6">
+      <main className="min-h-screen p-6 text-ink md:p-10">
+        <div className="rounded-3xl border border-line bg-surface p-6">
           Carregando certificado...
         </div>
       </main>
@@ -104,8 +102,8 @@ export default function CertificateDetailPage() {
 
   if (errorMessage || !certificate) {
     return (
-      <main className="min-h-screen p-6 text-white md:p-10">
-        <div className="rounded-3xl border border-red-500/40 bg-red-500/10 p-6 text-red-200">
+      <main className="min-h-screen p-6 text-ink md:p-10">
+        <div className="rounded-3xl border border-red-200 bg-red-50 p-6 text-red-700">
           Certificado não encontrado ou você não tem permissão para visualizar este certificado.
           {errorMessage ? ` Detalhe: ${errorMessage}` : ''}
         </div>
@@ -121,12 +119,12 @@ export default function CertificateDetailPage() {
     : 'Data não registrada';
 
   return (
-    <main className="certificate-page min-h-screen p-6 text-white md:p-10">
+    <main className="certificate-page min-h-screen p-6 text-ink md:p-10">
       <div className="mx-auto max-w-7xl">
         <div className="no-print mb-6 flex flex-wrap gap-3">
           <a
             href="/certificados"
-            className="rounded-full border border-[#2d3a52] bg-white/5 px-5 py-3 text-sm font-bold text-zinc-300 hover:border-[#f36b2a] hover:text-white"
+            className="rounded-full border border-line bg-surface-muted px-5 py-3 text-sm font-bold text-ink-soft hover:border-brand hover:text-brand"
           >
             Voltar para certificados
           </a>
@@ -134,7 +132,7 @@ export default function CertificateDetailPage() {
           {course?.slug && (
             <a
               href={`/cursos/${course.slug}`}
-              className="rounded-full border border-[#2d3a52] bg-white/5 px-5 py-3 text-sm font-bold text-zinc-300 hover:border-[#f36b2a] hover:text-white"
+              className="rounded-full border border-line bg-surface-muted px-5 py-3 text-sm font-bold text-ink-soft hover:border-brand hover:text-brand"
             >
               Ver curso
             </a>
@@ -143,7 +141,7 @@ export default function CertificateDetailPage() {
           <button
             type="button"
             onClick={() => window.print()}
-            className="rounded-full bg-[#f36b2a] px-5 py-3 text-sm font-bold text-white shadow-[0_0_20px_rgba(243,107,42,0.25)] hover:bg-[#ff6a24]"
+            className="rounded-full bg-brand px-5 py-3 text-sm font-bold text-white shadow-sm hover:bg-brand-strong"
           >
             Imprimir certificado
           </button>
@@ -151,55 +149,60 @@ export default function CertificateDetailPage() {
 
         <section
           id="certificate-print"
-          className="certificate-sheet relative overflow-hidden rounded-[2.5rem] border border-[#f36b2a]/40 bg-[#101827] p-8 text-white shadow-2xl md:p-12"
+          className="certificate-sheet relative overflow-hidden rounded-[2.5rem] border border-line bg-surface p-8 text-ink shadow-sm md:p-12"
         >
-          <div className="certificate-glow-left absolute left-0 top-0 h-40 w-40 rounded-full bg-[#f36b2a]/20 blur-3xl" />
-          <div className="certificate-glow-right absolute bottom-0 right-0 h-56 w-56 rounded-full bg-[#f36b2a]/20 blur-3xl" />
+          <div className="certificate-glow-left absolute left-0 top-0 h-40 w-40 rounded-full bg-accent-soft blur-3xl" />
+          <div className="certificate-glow-right absolute bottom-0 right-0 h-56 w-56 rounded-full bg-accent-soft blur-3xl" />
 
-          <div className="certificate-inner relative z-10 border border-[#2d3a52] p-8 md:p-12">
+          <div className="certificate-inner relative z-10 border border-line p-8 md:p-12">
             <div className="certificate-header flex flex-col justify-between gap-8 md:flex-row md:items-start">
               <div className="certificate-brand">
-                <p className="certificate-kicker text-sm uppercase tracking-[0.45em] text-[#f36b2a]">
-                  Grupo Nacar
-                </p>
+                <h1 className="sr-only">Grupo Nacar</h1>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/logo-grupo-nacar.png" alt="Grupo Nacar" width={968} height={258} className="certificate-logo-img h-14 w-auto md:h-16" />
 
-                <h1 className="certificate-logo mt-6 text-5xl font-black tracking-tight text-[#f36b2a] md:text-7xl">
-                  NACAR
-                </h1>
-
-                <p className="certificate-subtitle mt-2 text-sm font-bold text-zinc-300">
+                <p className="certificate-subtitle mt-2 text-sm font-bold text-ink-soft">
                   Faculdade Corporativa
                 </p>
               </div>
 
-              <div className="certificate-number rounded-3xl border border-[#f36b2a]/30 bg-[#080c18]/70 p-5 text-left">
-                <p className="text-xs uppercase tracking-[0.25em] text-zinc-400">
-                  Certificado Nº
+              <div className="certificate-number rounded-3xl border border-accent/40 bg-accent-soft p-5 text-left">
+                <p className="text-xs uppercase tracking-[0.25em] text-ink-muted">
+                  Código de validação
                 </p>
-                <p className="mt-2 break-all text-sm font-bold text-zinc-200">
-                  {certificate.id}
+                <p className="mt-2 break-all font-mono text-lg font-bold tracking-widest text-ink">
+                  {certificate.verification_code || certificate.id.slice(0, 8).toUpperCase()}
                 </p>
+                {certificate.verification_code && (
+                  <p className="mt-2 text-[11px] leading-4 text-ink-muted">
+                    Confira a autenticidade em
+                    <br />
+                    <span className="font-semibold text-brand">
+                      {(typeof window !== 'undefined' ? window.location.host : 'faculdade.nacar.com.br')}/validar
+                    </span>
+                  </p>
+                )}
               </div>
             </div>
 
             <div className="certificate-content mt-16 text-center">
-              <p className="certificate-kicker text-sm uppercase tracking-[0.45em] text-[#f36b2a]">
+              <p className="certificate-kicker text-sm uppercase tracking-[0.45em] text-brand">
                 Certificado de conclusão
               </p>
 
-              <h2 className="certificate-name mt-8 text-3xl font-black md:text-5xl">
+              <h2 className="certificate-name mt-8 text-3xl font-bold md:text-5xl">
                 {profile?.full_name || 'Colaborador Nacar'}
               </h2>
 
-              <p className="certificate-text mx-auto mt-8 max-w-4xl text-lg leading-8 text-zinc-300">
+              <p className="certificate-text mx-auto mt-8 max-w-4xl text-lg leading-8 text-ink-soft">
                 Concluiu com aprovação o treinamento
               </p>
 
-              <h3 className="certificate-course mx-auto mt-5 max-w-5xl text-3xl font-black text-[#f36b2a] md:text-5xl">
+              <h3 className="certificate-course mx-auto mt-5 max-w-5xl text-3xl font-bold text-brand md:text-5xl">
                 {course?.title || 'Curso sem título'}
               </h3>
 
-              <p className="certificate-description mx-auto mt-8 max-w-4xl text-base leading-8 text-zinc-300">
+              <p className="certificate-description mx-auto mt-8 max-w-4xl text-base leading-8 text-ink-soft">
                 Este certificado comprova que o colaborador realizou o conteúdo
                 obrigatório, concluiu a trilha de aprendizagem e foi aprovado na
                 avaliação da Faculdade Nacar.
@@ -207,29 +210,29 @@ export default function CertificateDetailPage() {
             </div>
 
             <div className="certificate-info mt-16 grid gap-6 md:grid-cols-3">
-              <div className="certificate-info-card rounded-3xl border border-[#2d3a52] bg-[#080c18]/60 p-5 text-center">
-                <p className="text-xs uppercase tracking-[0.25em] text-zinc-400">
+              <div className="certificate-info-card rounded-3xl border border-line bg-surface-muted p-5 text-center">
+                <p className="text-xs uppercase tracking-[0.25em] text-ink-muted">
                   Data de emissão
                 </p>
-                <p className="mt-2 text-lg font-black">
+                <p className="mt-2 text-lg font-bold">
                   {issuedDate}
                 </p>
               </div>
 
-              <div className="certificate-info-card rounded-3xl border border-[#2d3a52] bg-[#080c18]/60 p-5 text-center">
-                <p className="text-xs uppercase tracking-[0.25em] text-zinc-400">
+              <div className="certificate-info-card rounded-3xl border border-line bg-surface-muted p-5 text-center">
+                <p className="text-xs uppercase tracking-[0.25em] text-ink-muted">
                   Aluno
                 </p>
-                <p className="mt-2 text-lg font-black">
+                <p className="mt-2 text-lg font-bold">
                   {profile?.email || 'E-mail não informado'}
                 </p>
               </div>
 
-              <div className="certificate-info-card rounded-3xl border border-[#2d3a52] bg-[#080c18]/60 p-5 text-center">
-                <p className="text-xs uppercase tracking-[0.25em] text-zinc-400">
+              <div className="certificate-info-card rounded-3xl border border-line bg-surface-muted p-5 text-center">
+                <p className="text-xs uppercase tracking-[0.25em] text-ink-muted">
                   Status
                 </p>
-                <p className="mt-2 text-lg font-black text-green-300">
+                <p className="mt-2 text-lg font-bold text-green-700">
                   Aprovado
                 </p>
               </div>
@@ -237,20 +240,20 @@ export default function CertificateDetailPage() {
 
             <div className="certificate-footer mt-16 flex flex-col justify-between gap-10 md:flex-row md:items-end">
               <div>
-                <p className="text-sm font-bold text-zinc-300">
+                <p className="text-sm font-bold text-ink-soft">
                   Faculdade Nacar
                 </p>
-                <p className="mt-1 text-xs text-zinc-500">
+                <p className="mt-1 text-xs text-ink-muted">
                   Portal corporativo de treinamento e conhecimento
                 </p>
               </div>
 
               <div className="certificate-signature w-full max-w-sm text-center">
-                <div className="h-px bg-[#f36b2a]" />
+                <div className="h-0.5 bg-accent" />
                 <p className="mt-3 text-sm font-bold">
                   Grupo Nacar
                 </p>
-                <p className="mt-1 text-xs text-zinc-500">
+                <p className="mt-1 text-xs text-ink-muted">
                   Validação corporativa
                 </p>
               </div>

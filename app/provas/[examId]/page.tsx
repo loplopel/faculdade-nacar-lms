@@ -325,32 +325,32 @@ export default function ExamPage() {
   const blocked = alreadyPassed || attemptsUsed >= maxAttempts;
 
   return (
-    <main className="min-h-screen bg-[#080c18] px-6 py-10 text-white">
+    <main className="min-h-screen bg-surface-muted px-6 py-10 text-ink">
       <div className="mx-auto max-w-5xl">
         <a
           href={course?.slug ? `/cursos/${course.slug}` : "/cursos"}
-          className="text-sm font-bold text-[#f36b2a] hover:text-[#ffb088]"
+          className="text-sm font-bold text-brand hover:text-brand"
         >
           ← Voltar para o curso
         </a>
 
-        <section className="mt-8 rounded-3xl border border-[#2d3a52] bg-[#111827]/90 p-8 shadow-2xl">
-          {loading && <p className="text-zinc-300">Carregando prova...</p>}
+        <section className="mt-8 rounded-3xl border border-line bg-surface p-8 shadow-sm">
+          {loading && <p className="text-ink-soft">Carregando prova...</p>}
 
           {!loading && errorMessage && !exam && (
-            <div className="rounded-2xl border border-red-500/40 bg-red-500/10 p-5 text-red-200">
+            <div className="rounded-2xl border border-red-200 bg-red-50 p-5 text-red-700">
               {errorMessage}
             </div>
           )}
 
           {!loading && gateMessage && exam && (
-            <div className="rounded-3xl border border-[#f36b2a]/40 bg-[#f36b2a]/10 p-6 text-[#ffb088]">
+            <div className="rounded-3xl border border-accent/50 bg-accent-soft p-6 text-accent-ink">
               <p className="text-sm font-bold uppercase tracking-[0.25em]">Prova bloqueada</p>
-              <h1 className="mt-3 text-2xl font-black text-white">Conclua a etapa anterior antes de fazer a avaliação.</h1>
-              <p className="mt-3 text-sm leading-6 text-zinc-300">{gateMessage}</p>
+              <h1 className="mt-3 text-2xl font-bold text-ink">Conclua a etapa anterior antes de fazer a avaliação.</h1>
+              <p className="mt-3 text-sm leading-6 text-ink-soft">{gateMessage}</p>
               <a
                 href={getCourse(exam)?.slug ? `/cursos/${getCourse(exam)?.slug}` : "/cursos"}
-                className="mt-6 inline-block rounded-full bg-[#f36b2a] px-5 py-3 text-sm font-bold text-white hover:bg-[#ff6a24]"
+                className="mt-6 inline-block rounded-full bg-brand px-5 py-3 text-sm font-bold text-white hover:bg-brand-strong"
               >
                 Voltar para o curso
               </a>
@@ -361,42 +361,42 @@ export default function ExamPage() {
             <>
               <div className="flex flex-col gap-5 md:flex-row md:items-start md:justify-between">
                 <div>
-                  <p className="text-sm font-bold uppercase tracking-[0.25em] text-[#f36b2a]">
+                  <p className="text-sm font-bold uppercase tracking-[0.25em] text-brand">
                     Prova
                   </p>
-                  <h1 className="mt-3 text-3xl font-black md:text-4xl">
+                  <h1 className="mt-3 text-3xl font-bold md:text-4xl">
                     {exam.title}
                   </h1>
-                  <p className="mt-3 text-sm text-zinc-400">
+                  <p className="mt-3 text-sm text-ink-muted">
                     Curso: {course?.title || "Sem curso"}
                   </p>
                   {exam.description && (
-                    <p className="mt-4 max-w-3xl text-sm leading-6 text-zinc-300">
+                    <p className="mt-4 max-w-3xl text-sm leading-6 text-ink-soft">
                       {exam.description}
                     </p>
                   )}
                 </div>
 
-                <div className="rounded-2xl border border-[#2d3a52] bg-[#080c18]/80 p-5 text-sm text-zinc-300">
+                <div className="rounded-2xl border border-line bg-surface-muted p-5 text-sm text-ink-soft">
                   <p>
                     Nota mínima:{" "}
-                    <strong className="text-[#f36b2a]">{minimumScore}%</strong>
+                    <strong className="text-brand">{minimumScore}%</strong>
                   </p>
                   <p className="mt-2">
                     Tentativas:{" "}
-                    <strong className="text-white">
+                    <strong className="text-ink">
                       {attemptsUsed}/{maxAttempts}
                     </strong>
                   </p>
                   <p className="mt-2">
                     Perguntas:{" "}
-                    <strong className="text-white">{questions.length}</strong>
+                    <strong className="text-ink">{questions.length}</strong>
                   </p>
                 </div>
               </div>
 
               {errorMessage && (
-                <div className="mt-6 rounded-2xl border border-red-500/40 bg-red-500/10 p-5 text-red-200">
+                <div className="mt-6 rounded-2xl border border-red-200 bg-red-50 p-5 text-red-700">
                   {errorMessage}
                 </div>
               )}
@@ -405,14 +405,14 @@ export default function ExamPage() {
                 <div
                   className={`mt-6 rounded-3xl border p-6 ${
                     result.status === "passed"
-                      ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-100"
-                      : "border-red-500/40 bg-red-500/10 text-red-100"
+                      ? "border-emerald-200 bg-emerald-50 text-emerald-800"
+                      : "border-red-200 bg-red-50 text-red-700"
                   }`}
                 >
                   <p className="text-sm font-bold uppercase tracking-[0.2em]">
                     Resultado
                   </p>
-                  <h2 className="mt-2 text-3xl font-black">
+                  <h2 className="mt-2 text-3xl font-bold">
                     {result.score}% —{" "}
                     {result.status === "passed" ? "Aprovado" : "Reprovado"}
                   </h2>
@@ -430,7 +430,7 @@ export default function ExamPage() {
               )}
 
               {questions.length === 0 && (
-                <div className="mt-8 rounded-2xl border border-[#f36b2a]/30 bg-[#f36b2a]/10 p-5 text-[#ffb088]">
+                <div className="mt-8 rounded-2xl border border-accent/40 bg-accent-soft p-5 text-accent-ink">
                   Esta prova ainda não possui perguntas cadastradas.
                 </div>
               )}
@@ -440,13 +440,13 @@ export default function ExamPage() {
                   {questions.map((question, index) => (
                     <article
                       key={question.id}
-                      className="rounded-3xl border border-[#2d3a52] bg-[#1b2435]/80 p-6"
+                      className="rounded-3xl border border-line bg-surface p-6"
                     >
                       <div className="flex items-start justify-between gap-4">
-                        <h2 className="text-lg font-black">
+                        <h2 className="text-lg font-bold">
                           {index + 1}. {question.question_text}
                         </h2>
-                        <span className="rounded-full bg-[#080c18] px-3 py-1 text-xs font-bold text-zinc-300">
+                        <span className="rounded-full bg-surface-muted px-3 py-1 text-xs font-bold text-ink-soft">
                           {Number(question.points || 1)} ponto(s)
                         </span>
                       </div>
@@ -457,8 +457,8 @@ export default function ExamPage() {
                             key={option.id}
                             className={`flex cursor-pointer items-center gap-3 rounded-2xl border p-4 transition ${
                               answers[question.id] === option.id
-                                ? "border-[#f36b2a] bg-[#f36b2a]/10"
-                                : "border-[#2d3a52] bg-[#080c18]/60 hover:border-[#f36b2a]/60"
+                                ? "border-brand bg-accent-soft"
+                                : "border-line bg-surface-muted hover:border-brand/60"
                             } ${blocked ? "cursor-not-allowed opacity-70" : ""}`}
                           >
                             <input
@@ -473,9 +473,9 @@ export default function ExamPage() {
                                   [question.id]: option.id,
                                 }))
                               }
-                              className="h-4 w-4 accent-[#f36b2a]"
+                              className="h-4 w-4 accent-brand"
                             />
-                            <span className="text-sm text-zinc-200">
+                            <span className="text-sm text-ink">
                               {option.option_text}
                             </span>
                           </label>
@@ -496,14 +496,14 @@ export default function ExamPage() {
                     Boolean(result)
                   }
                   onClick={handleSubmitExam}
-                  className="rounded-full bg-[#f36b2a] px-7 py-3 text-sm font-black text-white shadow-[0_0_20px_rgba(243,107,42,0.25)] hover:bg-[#ff6a24] disabled:cursor-not-allowed disabled:opacity-50"
+                  className="rounded-full bg-brand px-7 py-3 text-sm font-bold text-white shadow-sm hover:bg-brand-strong disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {sending ? "Enviando..." : "Finalizar prova"}
                 </button>
 
                 <a
                   href="/provas"
-                  className="rounded-full border border-[#2d3a52] bg-white/5 px-7 py-3 text-sm font-bold text-zinc-300 hover:border-[#f36b2a] hover:text-white"
+                  className="rounded-full border border-line bg-surface-muted px-7 py-3 text-sm font-bold text-ink-soft hover:border-brand hover:text-brand"
                 >
                   Ver histórico de provas
                 </a>
@@ -511,7 +511,7 @@ export default function ExamPage() {
                 {alreadyPassed && (
                   <a
                     href="/certificados"
-                    className="rounded-full border border-emerald-500/40 bg-emerald-500/10 px-7 py-3 text-sm font-bold text-emerald-100 hover:bg-emerald-500/20"
+                    className="rounded-full border border-emerald-200 bg-emerald-50 px-7 py-3 text-sm font-bold text-emerald-800 hover:bg-emerald-100"
                   >
                     Ver certificado
                   </a>

@@ -1,687 +1,643 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import { AlertTriangle, Award, CheckCircle2, Download, GraduationCap, Target, Trophy, Users } from 'lucide-react';
 import { supabase } from '../../../lib/supabaseClient';
-import { getCurrentUserId } from '../../../lib/auth';
+import { canAccessAdmin, getCurrentProfile } from '../../../lib/auth';
+import { daysUntil, downloadCsv, formatDate, percent } from '../../../lib/format';
+import {
+  Alert,
+  Badge,
+  Card,
+  CardTitle,
+  EmptyState,
+  LoadingBlock,
+  PageContainer,
+  PageHeader,
+  ProgressBar,
+  StatTile,
+  enrollmentStatusLabel,
+  enrollmentStatusTone,
+} from '../../../components/ui';
 
-type Role = 'admin' | 'gestor' | 'instrutor' | 'funcionario';
-type EnrollmentStatus = 'not_started' | 'in_progress' | 'completed' | 'approved' | 'failed';
-
-type CurrentProfile = {
-  id: string;
-  full_name: string;
-  email: string;
-  role: Role;
-  is_active: boolean | null;
-};
-
+type Named = { id: string; name: string };
 type Profile = {
   id: string;
   full_name: string;
   email: string;
-  role: Role;
+  role: string;
   position: string | null;
-  store: string | null;
-  store_id?: string | null;
-  stores?: { name: string; code: string | null } | { name: string; code: string | null }[] | null;
-  region: string | null;
-  situation: string | null;
+  store_id: string | null;
+  position_id: string | null;
+  group_id: string | null;
   is_active: boolean | null;
+  situation: string | null;
 };
-
-type Course = {
-  id: string;
-  title: string;
-  slug: string;
-  status: string;
-  is_required: boolean | null;
-};
-
-type Lesson = {
-  id: string;
-  course_id: string;
-};
-
+type Course = { id: string; title: string; slug: string; is_required: boolean | null };
 type Enrollment = {
   id: string;
   user_id: string;
   course_id: string;
-  status: EnrollmentStatus | string | null;
+  status: string | null;
   progress: number | null;
-  started_at: string | null;
+  due_date?: string | null;
   completed_at: string | null;
   created_at: string | null;
 };
+type Attempt = { user_id: string; course_id: string | null; score: number | null; status: string | null };
+type Certificate = { user_id: string; course_id: string };
 
-type LessonProgress = {
-  id: string;
-  user_id: string;
-  course_id: string;
-  lesson_id: string;
-  is_completed: boolean | null;
-};
-
-type ExamAttempt = {
-  id: string;
-  user_id: string;
-  course_id: string | null;
-  score: number | null;
-  status: string | null;
-  finished_at: string | null;
-};
-
-type Certificate = {
-  id: string;
-  user_id: string;
-  course_id: string;
-  issued_at: string | null;
-};
-
-type UserReport = {
+type Row = {
+  enrollment: Enrollment;
   profile: Profile;
-  enrollments: Enrollment[];
-  completedLessons: number;
-  attempts: ExamAttempt[];
-  certificates: Certificate[];
-  averageScore: number;
-  progressAverage: number;
-};
-
-type CourseReport = {
   course: Course;
-  enrollments: Enrollment[];
-  lessonsCount: number;
-  completedLessons: number;
-  attempts: ExamAttempt[];
-  certificates: Certificate[];
-  averageScore: number;
+  store: string;
+  position: string;
+  group: string;
+  overdueDays: number | null;
 };
 
-const statusLabels: Record<string, string> = {
-  not_started: 'Não iniciado',
-  in_progress: 'Em andamento',
-  completed: 'Concluído',
-  approved: 'Aprovado',
-  failed: 'Reprovado',
+type Dimension = 'store' | 'position' | 'group' | 'course';
+
+const dimensionLabel: Record<Dimension, string> = {
+  store: 'Loja',
+  position: 'Cargo',
+  group: 'Grupo',
+  course: 'Curso',
 };
 
-const statusClasses: Record<string, string> = {
-  not_started: 'border-zinc-500/40 bg-zinc-500/10 text-zinc-300',
-  in_progress: 'border-sky-500/40 bg-sky-500/10 text-sky-200',
-  completed: 'border-amber-500/40 bg-amber-500/10 text-amber-100',
-  approved: 'border-emerald-500/40 bg-emerald-500/10 text-emerald-100',
-  failed: 'border-red-500/40 bg-red-500/10 text-red-100',
-};
+const PAGE_SIZE = 50;
 
-function isAdminOrManager(profile: CurrentProfile | null) {
-  return profile?.role === 'admin' || profile?.role === 'gestor' || profile?.role === 'instrutor';
+function isActive(profile: Profile) {
+  const situation = String(profile.situation || '').toLowerCase();
+  return profile.is_active !== false && !['inactive', 'inativo', 'blocked', 'bloqueado'].includes(situation);
 }
 
-function formatStatus(status: string | null | undefined) {
-  return statusLabels[status || 'not_started'] || 'Não iniciado';
+function avg(values: number[]) {
+  return values.length ? Math.round(values.reduce((a, b) => a + b, 0) / values.length) : null;
 }
 
-function statusBadgeClass(status: string | null | undefined) {
-  return statusClasses[status || 'not_started'] || statusClasses.not_started;
+function today() {
+  return new Date().toISOString().slice(0, 10);
 }
 
-function getProfileStore(profile: Profile) {
-  const storeRelation = profile.stores;
-
-  if (Array.isArray(storeRelation)) {
-    return storeRelation[0]?.name || profile.store || 'Sem loja';
-  }
-
-  return storeRelation?.name || profile.store || 'Sem loja';
-}
-
-function percent(value: number, total: number) {
-  if (!total) return 0;
-  return Math.round((value / total) * 100);
-}
-
-function average(values: number[]) {
-  if (values.length === 0) return 0;
-  return Math.round(values.reduce((sum, value) => sum + value, 0) / values.length);
-}
-
-export default function AdminReportsPage() {
-  const [currentProfile, setCurrentProfile] = useState<CurrentProfile | null>(null);
-  const [profiles, setProfiles] = useState<Profile[]>([]);
-  const [courses, setCourses] = useState<Course[]>([]);
-  const [lessons, setLessons] = useState<Lesson[]>([]);
-  const [enrollments, setEnrollments] = useState<Enrollment[]>([]);
-  const [lessonProgress, setLessonProgress] = useState<LessonProgress[]>([]);
-  const [attempts, setAttempts] = useState<ExamAttempt[]>([]);
-  const [certificates, setCertificates] = useState<Certificate[]>([]);
+export default function ExecutiveReportsPage() {
   const [loading, setLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState('');
+  const [profiles, setProfiles] = useState<Profile[]>([]);
+  const [courses, setCourses] = useState<Course[]>([]);
+  const [stores, setStores] = useState<Named[]>([]);
+  const [positions, setPositions] = useState<Named[]>([]);
+  const [groups, setGroups] = useState<Named[]>([]);
+  const [enrollments, setEnrollments] = useState<Enrollment[]>([]);
+  const [attempts, setAttempts] = useState<Attempt[]>([]);
+  const [certificates, setCertificates] = useState<Certificate[]>([]);
+  const [hasDueDates, setHasDueDates] = useState(true);
+
   const [search, setSearch] = useState('');
   const [storeFilter, setStoreFilter] = useState('all');
+  const [positionFilter, setPositionFilter] = useState('all');
+  const [groupFilter, setGroupFilter] = useState('all');
+  const [courseFilter, setCourseFilter] = useState('all');
   const [statusFilter, setStatusFilter] = useState('all');
-
-  async function loadReports() {
-    setLoading(true);
-    setErrorMessage('');
-
-    const loggedUserId = await getCurrentUserId();
-
-    if (!loggedUserId) {
-      window.location.href = '/login';
-      return;
-    }
-
-    const { data: currentProfileData, error: currentProfileError } = await supabase
-      .from('profiles')
-      .select('id, full_name, email, role, is_active')
-      .eq('id', loggedUserId)
-      .single();
-
-    if (currentProfileError || !currentProfileData) {
-      setErrorMessage(currentProfileError?.message || 'Seu perfil não foi encontrado.');
-      setLoading(false);
-      return;
-    }
-
-    const normalizedCurrentProfile = currentProfileData as CurrentProfile;
-    setCurrentProfile(normalizedCurrentProfile);
-
-    if (!isAdminOrManager(normalizedCurrentProfile)) {
-      setErrorMessage('Você não tem permissão para visualizar relatórios do LMS.');
-      setLoading(false);
-      return;
-    }
-
-    const [profilesResult, coursesResult, lessonsResult, enrollmentsResult, progressResult, attemptsResult, certificatesResult] = await Promise.all([
-      supabase
-        .from('profiles')
-        .select('id, full_name, email, role, position, store_id, store, region, situation, is_active, stores ( name, code )')
-        .order('full_name', { ascending: true }),
-      supabase
-        .from('courses')
-        .select('id, title, slug, status, is_required')
-        .order('title', { ascending: true }),
-      supabase
-        .from('lessons')
-        .select('id, course_id'),
-      supabase
-        .from('enrollments')
-        .select('id, user_id, course_id, status, progress, started_at, completed_at, created_at')
-        .order('created_at', { ascending: false }),
-      supabase
-        .from('lesson_progress')
-        .select('id, user_id, course_id, lesson_id, is_completed')
-        .eq('is_completed', true),
-      supabase
-        .from('exam_attempts')
-        .select('id, user_id, course_id, score, status, finished_at')
-        .order('finished_at', { ascending: false }),
-      supabase
-        .from('certificates')
-        .select('id, user_id, course_id, issued_at')
-        .order('issued_at', { ascending: false }),
-    ]);
-
-    const firstError =
-      profilesResult.error ||
-      coursesResult.error ||
-      lessonsResult.error ||
-      enrollmentsResult.error ||
-      progressResult.error ||
-      attemptsResult.error ||
-      certificatesResult.error;
-
-    if (firstError) {
-      setErrorMessage(`Erro ao carregar relatórios: ${firstError.message}. Confira permissões no Supabase.`);
-      setLoading(false);
-      return;
-    }
-
-    setProfiles((profilesResult.data || []) as Profile[]);
-    setCourses((coursesResult.data || []) as Course[]);
-    setLessons((lessonsResult.data || []) as Lesson[]);
-    setEnrollments((enrollmentsResult.data || []) as Enrollment[]);
-    setLessonProgress((progressResult.data || []) as LessonProgress[]);
-    setAttempts((attemptsResult.data || []) as ExamAttempt[]);
-    setCertificates((certificatesResult.data || []) as Certificate[]);
-    setLoading(false);
-  }
+  const [dimension, setDimension] = useState<Dimension>('store');
+  const [page, setPage] = useState(0);
 
   useEffect(() => {
-    loadReports();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    async function load() {
+      const current = await getCurrentProfile();
+      if (!current) {
+        window.location.href = '/login';
+        return;
+      }
+      if (!canAccessAdmin(current.role)) {
+        setErrorMessage('Você não tem permissão para ver relatórios.');
+        setLoading(false);
+        return;
+      }
+
+      let enrollmentsResult: { data: unknown; error: { message: string } | null } = await supabase
+        .from('enrollments')
+        .select('id, user_id, course_id, status, progress, due_date, completed_at, created_at');
+
+      if (enrollmentsResult.error) {
+        setHasDueDates(false);
+        enrollmentsResult = await supabase
+          .from('enrollments')
+          .select('id, user_id, course_id, status, progress, completed_at, created_at');
+      }
+
+      const [profilesResult, coursesResult, storesResult, positionsResult, groupsResult, attemptsResult, certificatesResult] =
+        await Promise.all([
+          supabase
+            .from('profiles')
+            .select('id, full_name, email, role, position, store_id, position_id, group_id, is_active, situation')
+            .order('full_name'),
+          supabase.from('courses').select('id, title, slug, is_required').order('title'),
+          supabase.from('stores').select('id, name').order('name'),
+          supabase.from('positions').select('id, name').order('name'),
+          supabase.from('user_groups').select('id, name').order('name'),
+          supabase.from('exam_attempts').select('user_id, course_id, score, status').in('status', ['passed', 'failed']),
+          supabase.from('certificates').select('user_id, course_id'),
+        ]);
+
+      const firstError = enrollmentsResult.error || profilesResult.error || coursesResult.error || attemptsResult.error;
+      if (firstError) {
+        console.error(firstError);
+        setErrorMessage('Não foi possível carregar os relatórios. Tente novamente.');
+        setLoading(false);
+        return;
+      }
+
+      setEnrollments((enrollmentsResult.data || []) as Enrollment[]);
+      setProfiles((profilesResult.data || []) as Profile[]);
+      setCourses((coursesResult.data || []) as Course[]);
+      setStores((storesResult.data || []) as Named[]);
+      setPositions((positionsResult.data || []) as Named[]);
+      setGroups((groupsResult.data || []) as Named[]);
+      setAttempts((attemptsResult.data || []) as Attempt[]);
+      setCertificates((certificatesResult.data || []) as Certificate[]);
+      setLoading(false);
+    }
+
+    load();
   }, []);
 
-  const profileById = useMemo(() => {
-    const map = new Map<string, Profile>();
-    profiles.forEach((profile) => map.set(profile.id, profile));
-    return map;
-  }, [profiles]);
+  const lookups = useMemo(() => {
+    const byId = <T extends { id: string }>(items: T[]) => new Map(items.map((item) => [item.id, item]));
+    return {
+      profile: byId(profiles),
+      course: byId(courses),
+      store: byId(stores),
+      position: byId(positions),
+      group: byId(groups),
+    };
+  }, [profiles, courses, stores, positions, groups]);
 
-  const courseById = useMemo(() => {
-    const map = new Map<string, Course>();
-    courses.forEach((course) => map.set(course.id, course));
-    return map;
-  }, [courses]);
+  const allRows = useMemo<Row[]>(() => {
+    const now = today();
+    return enrollments
+      .map((enrollment) => {
+        const profile = lookups.profile.get(enrollment.user_id);
+        const course = lookups.course.get(enrollment.course_id);
+        if (!profile || !course) return null;
+        const overdue =
+          enrollment.due_date && enrollment.status !== 'approved' && enrollment.due_date < now
+            ? -(daysUntil(enrollment.due_date) || 0)
+            : null;
+        return {
+          enrollment,
+          profile,
+          course,
+          store: (profile.store_id && lookups.store.get(profile.store_id)?.name) || 'Sem loja',
+          position: (profile.position_id && lookups.position.get(profile.position_id)?.name) || profile.position || 'Sem cargo',
+          group: (profile.group_id && lookups.group.get(profile.group_id)?.name) || 'Sem grupo',
+          overdueDays: overdue,
+        } satisfies Row;
+      })
+      .filter(Boolean) as Row[];
+  }, [enrollments, lookups]);
 
-  const lessonsByCourse = useMemo(() => {
-    const map = new Map<string, Lesson[]>();
-    lessons.forEach((lesson) => {
-      const current = map.get(lesson.course_id) || [];
-      current.push(lesson);
-      map.set(lesson.course_id, current);
+  const rows = useMemo(() => {
+    const term = search.trim().toLowerCase();
+    return allRows.filter((row) => {
+      if (storeFilter !== 'all' && row.profile.store_id !== storeFilter) return false;
+      if (positionFilter !== 'all' && row.profile.position_id !== positionFilter) return false;
+      if (groupFilter !== 'all' && row.profile.group_id !== groupFilter) return false;
+      if (courseFilter !== 'all' && row.course.id !== courseFilter) return false;
+      if (statusFilter === 'overdue' && row.overdueDays === null) return false;
+      if (statusFilter !== 'all' && statusFilter !== 'overdue' && (row.enrollment.status || 'not_started') !== statusFilter) return false;
+      if (term && !`${row.profile.full_name} ${row.profile.email} ${row.course.title}`.toLowerCase().includes(term)) return false;
+      return true;
+    });
+  }, [allRows, search, storeFilter, positionFilter, groupFilter, courseFilter, statusFilter]);
+
+  useEffect(() => setPage(0), [search, storeFilter, positionFilter, groupFilter, courseFilter, statusFilter]);
+
+  const scoreKey = (userId: string, courseId: string | null) => `${userId}:${courseId}`;
+  const bestScore = useMemo(() => {
+    const map = new Map<string, number>();
+    attempts.forEach((attempt) => {
+      const key = scoreKey(attempt.user_id, attempt.course_id);
+      map.set(key, Math.max(map.get(key) ?? 0, Number(attempt.score || 0)));
     });
     return map;
-  }, [lessons]);
+  }, [attempts]);
 
-  const stores = useMemo(() => {
-    const uniqueStores = Array.from(
-      new Set(
-        profiles
-          .map((profile) => getProfileStore(profile))
-          .filter(Boolean)
-      )
-    );
+  const kpis = useMemo(() => {
+    const userIds = new Set(rows.map((row) => row.profile.id));
+    const approved = rows.filter((row) => row.enrollment.status === 'approved').length;
+    const overdue = rows.filter((row) => row.overdueDays !== null).length;
+    const scores = rows.map((row) => bestScore.get(scoreKey(row.profile.id, row.course.id))).filter((v): v is number => v !== undefined);
+    const certSet = new Set(certificates.map((c) => scoreKey(c.user_id, c.course_id)));
+    const certs = rows.filter((row) => certSet.has(scoreKey(row.profile.id, row.course.id))).length;
+    return {
+      people: userIds.size,
+      activePeople: profiles.filter(isActive).length,
+      enrollments: rows.length,
+      approved,
+      completion: percent(approved, rows.length),
+      overdue,
+      avgScore: avg(scores),
+      certificates: certs,
+    };
+  }, [rows, bestScore, certificates, profiles]);
 
-    return uniqueStores.sort((a, b) => a.localeCompare(b));
-  }, [profiles]);
-
-  const userReports = useMemo<UserReport[]>(() => {
-    return profiles.map((profile) => {
-      const userEnrollments = enrollments.filter((enrollment) => enrollment.user_id === profile.id);
-      const userProgress = lessonProgress.filter((progress) => progress.user_id === profile.id);
-      const userAttempts = attempts.filter((attempt) => attempt.user_id === profile.id);
-      const userCertificates = certificates.filter((certificate) => certificate.user_id === profile.id);
-      const progressAverage = average(userEnrollments.map((enrollment) => Number(enrollment.progress || 0)));
-      const averageScore = average(userAttempts.map((attempt) => Number(attempt.score || 0)));
-
-      return {
-        profile,
-        enrollments: userEnrollments,
-        completedLessons: userProgress.length,
-        attempts: userAttempts,
-        certificates: userCertificates,
-        averageScore,
-        progressAverage,
-      };
+  const breakdown = useMemo(() => {
+    const groupsMap = new Map<string, Row[]>();
+    rows.forEach((row) => {
+      const key = dimension === 'store' ? row.store : dimension === 'position' ? row.position : dimension === 'group' ? row.group : row.course.title;
+      const list = groupsMap.get(key) || [];
+      list.push(row);
+      groupsMap.set(key, list);
     });
-  }, [profiles, enrollments, lessonProgress, attempts, certificates]);
 
-  const courseReports = useMemo<CourseReport[]>(() => {
-    return courses.map((course) => {
-      const courseEnrollments = enrollments.filter((enrollment) => enrollment.course_id === course.id);
-      const courseProgress = lessonProgress.filter((progress) => progress.course_id === course.id);
-      const courseAttempts = attempts.filter((attempt) => attempt.course_id === course.id);
-      const courseCertificates = certificates.filter((certificate) => certificate.course_id === course.id);
-      const averageScore = average(courseAttempts.map((attempt) => Number(attempt.score || 0)));
+    return Array.from(groupsMap.entries())
+      .map(([name, list]) => {
+        const approved = list.filter((row) => row.enrollment.status === 'approved').length;
+        const scores = list.map((row) => bestScore.get(scoreKey(row.profile.id, row.course.id))).filter((v): v is number => v !== undefined);
+        return {
+          name,
+          people: new Set(list.map((row) => row.profile.id)).size,
+          enrollments: list.length,
+          approved,
+          inProgress: list.filter((row) => ['in_progress', 'completed'].includes(row.enrollment.status || '')).length,
+          overdue: list.filter((row) => row.overdueDays !== null).length,
+          completion: percent(approved, list.length),
+          avgScore: avg(scores),
+        };
+      })
+      .sort((a, b) => b.completion - a.completion || b.approved - a.approved || a.name.localeCompare(b.name));
+  }, [rows, dimension, bestScore]);
 
-      return {
-        course,
-        enrollments: courseEnrollments,
-        lessonsCount: lessonsByCourse.get(course.id)?.length || 0,
-        completedLessons: courseProgress.length,
-        attempts: courseAttempts,
-        certificates: courseCertificates,
-        averageScore,
-      };
+  const ranking = useMemo(() => {
+    const byUser = new Map<string, { profile: Profile; store: string; approved: number; total: number; scores: number[] }>();
+    rows.forEach((row) => {
+      const entry = byUser.get(row.profile.id) || { profile: row.profile, store: row.store, approved: 0, total: 0, scores: [] };
+      entry.total += 1;
+      if (row.enrollment.status === 'approved') entry.approved += 1;
+      const score = bestScore.get(scoreKey(row.profile.id, row.course.id));
+      if (score !== undefined) entry.scores.push(score);
+      byUser.set(row.profile.id, entry);
     });
-  }, [courses, enrollments, lessonProgress, attempts, certificates, lessonsByCourse]);
+    return Array.from(byUser.values())
+      .map((entry) => ({ ...entry, avgScore: avg(entry.scores), completion: percent(entry.approved, entry.total) }))
+      .sort((a, b) => b.approved - a.approved || (b.avgScore ?? 0) - (a.avgScore ?? 0))
+      .slice(0, 10);
+  }, [rows, bestScore]);
 
-  const filteredUserReports = useMemo(() => {
-    const normalizedSearch = search.trim().toLowerCase();
-
-    return userReports.filter((report) => {
-      const profile = report.profile;
-      const matchesSearch =
-        !normalizedSearch ||
-        profile.full_name.toLowerCase().includes(normalizedSearch) ||
-        profile.email.toLowerCase().includes(normalizedSearch) ||
-        (profile.position || '').toLowerCase().includes(normalizedSearch) ||
-        getProfileStore(profile).toLowerCase().includes(normalizedSearch) ||
-        (profile.region || '').toLowerCase().includes(normalizedSearch);
-
-      const matchesStore = storeFilter === 'all' || (getProfileStore(profile)) === storeFilter;
-      const matchesStatus = statusFilter === 'all' || report.enrollments.some((enrollment) => enrollment.status === statusFilter);
-
-      return matchesSearch && matchesStore && matchesStatus;
-    });
-  }, [userReports, search, storeFilter, statusFilter]);
-
-  const totalActiveUsers = profiles.filter((profile) => profile.is_active !== false && profile.situation !== 'Inativo').length;
-  const totalEnrollments = enrollments.length;
-  const totalApproved = enrollments.filter((enrollment) => enrollment.status === 'approved').length;
-  const totalPending = enrollments.filter((enrollment) => enrollment.status === 'not_started' || enrollment.status === 'in_progress').length;
-  const totalFailed = enrollments.filter((enrollment) => enrollment.status === 'failed').length;
-  const averageEnrollmentProgress = average(enrollments.map((enrollment) => Number(enrollment.progress || 0)));
-  const approvalRate = percent(totalApproved, totalEnrollments);
-  const completionRate = percent(
-    enrollments.filter((enrollment) => enrollment.status === 'completed' || enrollment.status === 'approved').length,
-    totalEnrollments
+  const overdueRows = useMemo(
+    () => rows.filter((row) => row.overdueDays !== null).sort((a, b) => (b.overdueDays ?? 0) - (a.overdueDays ?? 0)),
+    [rows],
   );
-  const averageScore = average(attempts.map((attempt) => Number(attempt.score || 0)));
 
-  const latestAttempts = attempts.slice(0, 6);
-  const latestCertificates = certificates.slice(0, 6);
-  const topCourses = [...courseReports]
-    .sort((a, b) => b.enrollments.length - a.enrollments.length)
-    .slice(0, 6);
+  const pagedRows = rows.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
+  const totalPages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
+  const stamp = today();
+
+  function exportDetail() {
+    downloadCsv(
+      `faculdade-nacar-matriculas-${stamp}.csv`,
+      ['Colaborador', 'E-mail', 'Loja', 'Cargo', 'Grupo', 'Curso', 'Obrigatório', 'Situação', 'Progresso (%)', 'Melhor nota', 'Prazo', 'Dias de atraso', 'Concluído em'],
+      rows.map((row) => [
+        row.profile.full_name,
+        row.profile.email,
+        row.store,
+        row.position,
+        row.group,
+        row.course.title,
+        row.course.is_required ? 'Sim' : 'Não',
+        enrollmentStatusLabel[row.enrollment.status || 'not_started'] || row.enrollment.status,
+        Math.round(Number(row.enrollment.progress || 0)),
+        bestScore.get(scoreKey(row.profile.id, row.course.id)) ?? '',
+        row.enrollment.due_date ? formatDate(row.enrollment.due_date) : '',
+        row.overdueDays ?? '',
+        row.enrollment.completed_at ? formatDate(row.enrollment.completed_at) : '',
+      ]),
+    );
+  }
+
+  function exportBreakdown() {
+    downloadCsv(
+      `faculdade-nacar-indicadores-por-${dimensionLabel[dimension].toLowerCase()}-${stamp}.csv`,
+      [dimensionLabel[dimension], 'Colaboradores', 'Matrículas', 'Aprovados', 'Em andamento', 'Atrasados', 'Conclusão (%)', 'Média das notas'],
+      breakdown.map((item) => [item.name, item.people, item.enrollments, item.approved, item.inProgress, item.overdue, item.completion, item.avgScore ?? '']),
+    );
+  }
+
+  function exportOverdue() {
+    downloadCsv(
+      `faculdade-nacar-atrasos-${stamp}.csv`,
+      ['Colaborador', 'E-mail', 'Loja', 'Curso', 'Prazo', 'Dias de atraso', 'Situação'],
+      overdueRows.map((row) => [
+        row.profile.full_name,
+        row.profile.email,
+        row.store,
+        row.course.title,
+        formatDate(row.enrollment.due_date),
+        row.overdueDays,
+        enrollmentStatusLabel[row.enrollment.status || 'not_started'],
+      ]),
+    );
+  }
+
+  const selectClass =
+    'w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm text-ink outline-none focus:border-brand focus:ring-2 focus:ring-brand/15';
+  const exportButton =
+    'inline-flex items-center gap-2 rounded-xl border border-line bg-surface px-3 py-2 text-sm font-semibold text-brand hover:border-brand';
 
   return (
-    <main className="min-h-screen p-6 text-white md:p-10">
-      <div className="mx-auto max-w-7xl">
-        <section className="mb-8 rounded-[2rem] border border-[#2d3a52] bg-[#1b2435]/90 p-8 shadow-2xl">
-          <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-start">
-            <div>
-              <p className="text-sm uppercase tracking-[0.35em] text-[#f36b2a]">
-                Gestão do LMS
-              </p>
-              <h1 className="mt-4 text-4xl font-black md:text-5xl">
-                Relatórios e acompanhamento
-              </h1>
-              <p className="mt-3 max-w-3xl text-zinc-300">
-                Acompanhe matrículas, progresso, aprovações, pendências, certificados e desempenho dos colaboradores.
-              </p>
+    <PageContainer>
+      <PageHeader
+        kicker="Administração"
+        title="Relatórios executivos"
+        description="Indicadores de conclusão por loja, cargo, grupo e curso, ranking, prazos e exportação para Excel."
+        actions={
+          <button type="button" onClick={exportDetail} disabled={loading || rows.length === 0} className="inline-flex items-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-strong disabled:opacity-50">
+            <Download size={16} aria-hidden="true" /> Exportar matrículas (CSV)
+          </button>
+        }
+      />
+
+      {errorMessage && <Alert>{errorMessage}</Alert>}
+
+      {loading ? (
+        <LoadingBlock />
+      ) : errorMessage ? null : (
+        <div className="space-y-6">
+          <Card>
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
+              <label className="lg:col-span-2">
+                <span className="mb-1 block text-xs font-semibold text-ink-muted">Buscar</span>
+                <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Nome, e-mail ou curso" className={selectClass} />
+              </label>
+              <label>
+                <span className="mb-1 block text-xs font-semibold text-ink-muted">Loja</span>
+                <select value={storeFilter} onChange={(e) => setStoreFilter(e.target.value)} className={selectClass}>
+                  <option value="all">Todas</option>
+                  {stores.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+                </select>
+              </label>
+              <label>
+                <span className="mb-1 block text-xs font-semibold text-ink-muted">Cargo</span>
+                <select value={positionFilter} onChange={(e) => setPositionFilter(e.target.value)} className={selectClass}>
+                  <option value="all">Todos</option>
+                  {positions.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+                </select>
+              </label>
+              <label>
+                <span className="mb-1 block text-xs font-semibold text-ink-muted">Grupo</span>
+                <select value={groupFilter} onChange={(e) => setGroupFilter(e.target.value)} className={selectClass}>
+                  <option value="all">Todos</option>
+                  {groups.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+                </select>
+              </label>
+              <label>
+                <span className="mb-1 block text-xs font-semibold text-ink-muted">Curso</span>
+                <select value={courseFilter} onChange={(e) => setCourseFilter(e.target.value)} className={selectClass}>
+                  <option value="all">Todos</option>
+                  {courses.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}
+                </select>
+              </label>
+            </div>
+            <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Filtrar por situação">
+              {[
+                ['all', 'Todas'],
+                ['not_started', 'Não iniciado'],
+                ['in_progress', 'Em andamento'],
+                ['completed', 'Aulas concluídas'],
+                ['approved', 'Aprovado'],
+                ['failed', 'Reprovado'],
+                ...(hasDueDates ? [['overdue', 'Atrasados']] : []),
+              ].map(([value, label]) => (
+                <button
+                  key={value}
+                  type="button"
+                  onClick={() => setStatusFilter(value)}
+                  aria-pressed={statusFilter === value}
+                  className={`rounded-full px-3 py-1.5 text-xs font-semibold transition ${
+                    statusFilter === value ? 'bg-brand text-white' : 'bg-surface-muted text-ink-soft hover:bg-brand-soft hover:text-brand'
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </Card>
+
+          <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
+            <StatTile label="Colaboradores" value={kpis.people} hint={`${kpis.activePeople} ativos no total`} icon={Users} />
+            <StatTile label="Matrículas" value={kpis.enrollments} hint={`${kpis.approved} aprovadas`} icon={GraduationCap} />
+            <StatTile label="Taxa de conclusão" value={`${kpis.completion}%`} icon={CheckCircle2} tone="green" />
+            <StatTile label="Atrasados" value={hasDueDates ? kpis.overdue : '—'} hint={hasDueDates ? 'Prazo vencido e não aprovado' : 'Rode o SQL v3.1'} icon={AlertTriangle} tone={kpis.overdue ? 'red' : 'neutral'} />
+            <StatTile label="Média das notas" value={kpis.avgScore === null ? '—' : `${kpis.avgScore}%`} hint={`${kpis.certificates} certificados`} icon={Target} tone="accent" />
+          </div>
+
+          <Card>
+            <CardTitle
+              action={
+                <button type="button" onClick={exportBreakdown} className={exportButton}>
+                  <Download size={16} aria-hidden="true" /> CSV
+                </button>
+              }
+            >
+              Indicadores por {dimensionLabel[dimension].toLowerCase()}
+            </CardTitle>
+
+            <div className="mb-4 inline-flex rounded-xl bg-surface-muted p-1" role="tablist">
+              {(Object.keys(dimensionLabel) as Dimension[]).map((key) => (
+                <button
+                  key={key}
+                  type="button"
+                  role="tab"
+                  aria-selected={dimension === key}
+                  onClick={() => setDimension(key)}
+                  className={`rounded-lg px-3 py-1.5 text-sm font-semibold ${dimension === key ? 'bg-surface text-brand shadow-sm' : 'text-ink-muted hover:text-brand'}`}
+                >
+                  {dimensionLabel[key]}
+                </button>
+              ))}
             </div>
 
-            <div className="flex flex-wrap gap-3">
-              <button
-                type="button"
-                onClick={loadReports}
-                className="rounded-full border border-[#2d3a52] bg-white/5 px-5 py-3 text-sm font-bold text-zinc-300 hover:border-[#f36b2a] hover:text-white"
-              >
-                Atualizar dados
-              </button>
-
-              <a
-                href="/admin"
-                className="rounded-full bg-[#f36b2a] px-5 py-3 text-sm font-bold text-white shadow-[0_0_20px_rgba(243,107,42,0.25)] hover:bg-[#ff6a24]"
-              >
-                Voltar ao admin
-              </a>
-            </div>
-          </div>
-        </section>
-
-        {errorMessage && (
-          <div className="mb-6 rounded-3xl border border-red-500/40 bg-red-500/10 p-5 text-red-200">
-            {errorMessage}
-          </div>
-        )}
-
-        {loading && (
-          <div className="rounded-3xl border border-[#2d3a52] bg-[#1b2435]/80 p-6">
-            Carregando relatórios...
-          </div>
-        )}
-
-        {!loading && isAdminOrManager(currentProfile) && !errorMessage && (
-          <>
-            <section className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
-              <div className="rounded-3xl border border-[#2d3a52] bg-[#1b2435]/80 p-6 shadow-xl">
-                <p className="text-sm text-zinc-400">Usuários ativos</p>
-                <p className="mt-2 text-4xl font-black">{totalActiveUsers}</p>
-                <p className="mt-2 text-xs text-zinc-500">{profiles.length} perfil(is) cadastrados</p>
-              </div>
-
-              <div className="rounded-3xl border border-[#2d3a52] bg-[#1b2435]/80 p-6 shadow-xl">
-                <p className="text-sm text-zinc-400">Matrículas</p>
-                <p className="mt-2 text-4xl font-black">{totalEnrollments}</p>
-                <p className="mt-2 text-xs text-zinc-500">Cursos liberados para colaboradores</p>
-              </div>
-
-              <div className="rounded-3xl border border-[#2d3a52] bg-[#1b2435]/80 p-6 shadow-xl">
-                <p className="text-sm text-zinc-400">Taxa de aprovação</p>
-                <p className="mt-2 text-4xl font-black text-[#f36b2a]">{approvalRate}%</p>
-                <p className="mt-2 text-xs text-zinc-500">{totalApproved} aprovado(s)</p>
-              </div>
-
-              <div className="rounded-3xl border border-[#2d3a52] bg-[#1b2435]/80 p-6 shadow-xl">
-                <p className="text-sm text-zinc-400">Média das provas</p>
-                <p className="mt-2 text-4xl font-black">{averageScore}%</p>
-                <p className="mt-2 text-xs text-zinc-500">{attempts.length} tentativa(s)</p>
-              </div>
-            </section>
-
-            <section className="mt-8 grid gap-6 xl:grid-cols-3">
-              <div className="rounded-3xl border border-[#2d3a52] bg-[#1b2435]/80 p-6 shadow-xl xl:col-span-2">
-                <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-center">
-                  <div>
-                    <h2 className="text-2xl font-black">Saúde geral do LMS</h2>
-                    <p className="mt-2 text-sm text-zinc-400">
-                      Indicadores principais para acompanhar a operação dos treinamentos.
-                    </p>
-                  </div>
-                  <span className="rounded-full border border-[#f36b2a]/30 bg-[#f36b2a]/10 px-4 py-2 text-sm font-bold text-[#ffb088]">
-                    Conclusão geral: {completionRate}%
-                  </span>
-                </div>
-
-                <div className="mt-6 grid gap-4 md:grid-cols-3">
-                  <div className="rounded-2xl border border-[#2d3a52] bg-[#080c18]/60 p-4">
-                    <p className="text-sm text-zinc-400">Progresso médio</p>
-                    <p className="mt-2 text-3xl font-black">{averageEnrollmentProgress}%</p>
-                    <div className="mt-4 h-2 w-full overflow-hidden rounded-full bg-white/10">
-                      <div className="h-2 rounded-full bg-[#f36b2a]" style={{ width: `${averageEnrollmentProgress}%` }} />
-                    </div>
-                  </div>
-
-                  <div className="rounded-2xl border border-[#2d3a52] bg-[#080c18]/60 p-4">
-                    <p className="text-sm text-zinc-400">Pendentes</p>
-                    <p className="mt-2 text-3xl font-black text-amber-200">{totalPending}</p>
-                    <p className="mt-2 text-xs text-zinc-500">Não iniciado ou em andamento</p>
-                  </div>
-
-                  <div className="rounded-2xl border border-[#2d3a52] bg-[#080c18]/60 p-4">
-                    <p className="text-sm text-zinc-400">Reprovados</p>
-                    <p className="mt-2 text-3xl font-black text-red-200">{totalFailed}</p>
-                    <p className="mt-2 text-xs text-zinc-500">Precisam de nova atenção</p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="rounded-3xl border border-[#f36b2a]/30 bg-[#f36b2a]/10 p-6 shadow-xl">
-                <h2 className="text-2xl font-black text-[#ffb088]">Ações rápidas</h2>
-                <p className="mt-2 text-sm leading-6 text-zinc-300">
-                  Use os atalhos abaixo para agir sobre pendências, matrículas e cadastros.
-                </p>
-                <div className="mt-5 grid gap-3">
-                  <a href="/admin/matriculas" className="rounded-2xl border border-[#f36b2a]/30 bg-[#080c18]/50 px-4 py-3 text-sm font-bold text-white hover:bg-[#f36b2a]">
-                    Gerenciar matrículas
-                  </a>
-                  <a href="/admin/usuarios" className="rounded-2xl border border-[#f36b2a]/30 bg-[#080c18]/50 px-4 py-3 text-sm font-bold text-white hover:bg-[#f36b2a]">
-                    Gerenciar usuários
-                  </a>
-                  <a href="/admin/cursos" className="rounded-2xl border border-[#f36b2a]/30 bg-[#080c18]/50 px-4 py-3 text-sm font-bold text-white hover:bg-[#f36b2a]">
-                    Gerenciar cursos
-                  </a>
-                </div>
-              </div>
-            </section>
-
-            <section className="mt-8 rounded-3xl border border-[#2d3a52] bg-[#1b2435]/80 p-6 shadow-xl">
-              <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
-                <div>
-                  <h2 className="text-2xl font-black">Colaboradores</h2>
-                  <p className="mt-2 text-sm text-zinc-400">
-                    {filteredUserReports.length} de {userReports.length} colaborador(es) encontrado(s).
-                  </p>
-                </div>
-
-                <div className="grid w-full gap-3 lg:w-auto lg:grid-cols-[260px_180px_190px]">
-                  <input
-                    value={search}
-                    onChange={(event) => setSearch(event.target.value)}
-                    placeholder="Buscar colaborador, loja, cargo"
-                    className="rounded-2xl border border-[#2d3a52] bg-[#080c18] px-4 py-3 text-white outline-none focus:border-[#f36b2a]"
-                  />
-
-                  <select
-                    value={storeFilter}
-                    onChange={(event) => setStoreFilter(event.target.value)}
-                    className="rounded-2xl border border-[#2d3a52] bg-[#080c18] px-4 py-3 text-white outline-none focus:border-[#f36b2a]"
-                  >
-                    <option value="all">Todas as lojas</option>
-                    {stores.map((store) => (
-                      <option key={store} value={store}>
-                        {store}
-                      </option>
-                    ))}
-                  </select>
-
-                  <select
-                    value={statusFilter}
-                    onChange={(event) => setStatusFilter(event.target.value)}
-                    className="rounded-2xl border border-[#2d3a52] bg-[#080c18] px-4 py-3 text-white outline-none focus:border-[#f36b2a]"
-                  >
-                    <option value="all">Todos os status</option>
-                    {Object.entries(statusLabels).map(([value, label]) => (
-                      <option key={value} value={value}>
-                        {label}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-
-              <div className="mt-6 overflow-x-auto">
-                <table className="w-full min-w-[960px] border-separate border-spacing-y-3 text-left text-sm">
-                  <thead className="text-xs uppercase tracking-[0.2em] text-zinc-500">
-                    <tr>
-                      <th className="px-4 py-2">Colaborador</th>
-                      <th className="px-4 py-2">Loja/Cargo</th>
-                      <th className="px-4 py-2">Matrículas</th>
-                      <th className="px-4 py-2">Progresso</th>
-                      <th className="px-4 py-2">Provas</th>
-                      <th className="px-4 py-2">Certificados</th>
+            {breakdown.length === 0 ? (
+              <EmptyState title="Nenhum dado para os filtros escolhidos" />
+            ) : (
+              <div className="mobile-scroll">
+                <table className="w-full min-w-[720px] text-left text-sm">
+                  <thead className="text-xs uppercase tracking-wide text-ink-muted">
+                    <tr className="border-b border-line">
+                      <th className="py-2 pr-3 font-semibold">#</th>
+                      <th className="py-2 pr-3 font-semibold">{dimensionLabel[dimension]}</th>
+                      <th className="py-2 pr-3 text-right font-semibold">Pessoas</th>
+                      <th className="py-2 pr-3 text-right font-semibold">Matrículas</th>
+                      <th className="py-2 pr-3 text-right font-semibold">Aprovados</th>
+                      <th className="py-2 pr-3 text-right font-semibold">Atrasados</th>
+                      <th className="py-2 pr-3 text-right font-semibold">Média</th>
+                      <th className="w-48 py-2 font-semibold">Conclusão</th>
                     </tr>
                   </thead>
-                  <tbody>
-                    {filteredUserReports.length === 0 && (
-                      <tr>
-                        <td colSpan={6} className="rounded-2xl border border-dashed border-[#2d3a52] bg-[#080c18]/60 px-4 py-6 text-center text-zinc-400">
-                          Nenhum colaborador encontrado com os filtros atuais.
-                        </td>
-                      </tr>
-                    )}
-
-                    {filteredUserReports.map((report) => (
-                      <tr key={report.profile.id} className="rounded-2xl bg-[#080c18]/60">
-                        <td className="rounded-l-2xl border-y border-l border-[#2d3a52] px-4 py-4">
-                          <p className="font-black text-white">{report.profile.full_name}</p>
-                          <p className="mt-1 text-xs text-zinc-400">{report.profile.email}</p>
-                          <p className="mt-2 text-xs text-[#ffb088]">{report.profile.role}</p>
-                        </td>
-                        <td className="border-y border-[#2d3a52] px-4 py-4">
-                          <p>{getProfileStore(report.profile)}</p>
-                          <p className="mt-1 text-xs text-zinc-400">{report.profile.position || 'Sem cargo'}</p>
-                          <p className="mt-1 text-xs text-zinc-500">{report.profile.region || 'Sem região'}</p>
-                        </td>
-                        <td className="border-y border-[#2d3a52] px-4 py-4">
-                          <p className="font-black">{report.enrollments.length}</p>
-                          <div className="mt-2 flex flex-wrap gap-2">
-                            {report.enrollments.slice(0, 3).map((enrollment) => (
-                              <span key={enrollment.id} className={`rounded-full border px-3 py-1 text-xs font-bold ${statusBadgeClass(enrollment.status)}`}>
-                                {formatStatus(enrollment.status)}
-                              </span>
-                            ))}
+                  <tbody className="divide-y divide-line">
+                    {breakdown.map((item, index) => (
+                      <tr key={item.name}>
+                        <td className="py-3 pr-3 text-ink-muted">{index + 1}</td>
+                        <td className="py-3 pr-3 font-semibold text-ink">{item.name}</td>
+                        <td className="py-3 pr-3 text-right">{item.people}</td>
+                        <td className="py-3 pr-3 text-right">{item.enrollments}</td>
+                        <td className="py-3 pr-3 text-right">{item.approved}</td>
+                        <td className={`py-3 pr-3 text-right ${item.overdue ? 'font-semibold text-red-700' : ''}`}>{hasDueDates ? item.overdue : '—'}</td>
+                        <td className="py-3 pr-3 text-right">{item.avgScore === null ? '—' : `${item.avgScore}%`}</td>
+                        <td className="py-3">
+                          <div className="flex items-center gap-2">
+                            <ProgressBar value={item.completion} tone={item.completion >= 80 ? 'green' : 'brand'} />
+                            <span className="w-10 text-right text-xs font-semibold text-ink">{item.completion}%</span>
                           </div>
-                        </td>
-                        <td className="border-y border-[#2d3a52] px-4 py-4">
-                          <p className="font-black text-[#f36b2a]">{report.progressAverage}%</p>
-                          <p className="mt-1 text-xs text-zinc-400">{report.completedLessons} aula(s) concluídas</p>
-                        </td>
-                        <td className="border-y border-[#2d3a52] px-4 py-4">
-                          <p className="font-black">{report.attempts.length}</p>
-                          <p className="mt-1 text-xs text-zinc-400">Média {report.averageScore}%</p>
-                        </td>
-                        <td className="rounded-r-2xl border-y border-r border-[#2d3a52] px-4 py-4">
-                          <p className="font-black text-emerald-200">{report.certificates.length}</p>
                         </td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
               </div>
-            </section>
+            )}
+          </Card>
 
-            <section className="mt-8 grid gap-6 xl:grid-cols-2">
-              <div className="rounded-3xl border border-[#2d3a52] bg-[#1b2435]/80 p-6 shadow-xl">
-                <h2 className="text-2xl font-black">Cursos com mais matrículas</h2>
-                <div className="mt-5 space-y-4">
-                  {topCourses.length === 0 && (
-                    <div className="rounded-2xl border border-dashed border-[#2d3a52] bg-[#080c18]/60 p-5 text-sm text-zinc-400">
-                      Nenhum curso encontrado.
-                    </div>
-                  )}
-                  {topCourses.map((report) => {
-                    const courseProgress = Math.min(100, Math.max(0, percent(report.certificates.length, report.enrollments.length)));
-                    return (
-                      <article key={report.course.id} className="min-w-0 overflow-hidden rounded-2xl border border-[#2d3a52] bg-[#080c18]/60 p-5">
-                        <div className="flex min-w-0 flex-col justify-between gap-3 md:flex-row md:items-center">
-                          <div className="min-w-0">
-                            <h3 className="break-words font-black">{report.course.title}</h3>
-                            <p className="mt-1 text-xs text-zinc-400">
-                              {report.enrollments.length} matrícula(s) • {report.lessonsCount} aula(s) • média {report.averageScore}%
-                            </p>
-                          </div>
-                          <a href={`/cursos/${report.course.slug}`} className="rounded-full border border-[#2d3a52] bg-white/5 px-4 py-2 text-xs font-bold text-zinc-300 hover:border-[#f36b2a] hover:text-white">
-                            Ver curso
-                          </a>
-                        </div>
-                        <div className="mt-4 h-2 w-full overflow-hidden rounded-full bg-white/10">
-                          <div className="h-2 max-w-full rounded-full bg-[#f36b2a]" style={{ width: `${courseProgress}%` }} />
-                        </div>
-                        <p className="mt-2 text-xs text-zinc-500">{courseProgress}% das matrículas com certificado emitido</p>
-                      </article>
-                    );
-                  })}
-                </div>
-              </div>
+          <div className="grid gap-6 lg:grid-cols-2">
+            <Card>
+              <CardTitle>
+                <span className="inline-flex items-center gap-2">
+                  <Trophy size={18} className="text-accent" aria-hidden="true" /> Ranking de colaboradores
+                </span>
+              </CardTitle>
+              {ranking.length === 0 ? (
+                <EmptyState title="Sem dados" />
+              ) : (
+                <ol className="space-y-2">
+                  {ranking.map((entry, index) => (
+                    <li key={entry.profile.id} className="flex items-center gap-3 rounded-xl p-2 hover:bg-surface-muted">
+                      <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-bold ${index < 3 ? 'bg-accent text-ink' : 'bg-surface-muted text-ink-muted'}`}>
+                        {index + 1}
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-sm font-semibold text-ink">{entry.profile.full_name}</p>
+                        <p className="truncate text-xs text-ink-muted">{entry.store}</p>
+                      </div>
+                      <div className="text-right text-xs">
+                        <p className="font-semibold text-ink">
+                          {entry.approved}/{entry.total} aprovados
+                        </p>
+                        <p className="text-ink-muted">Média {entry.avgScore === null ? '—' : `${entry.avgScore}%`}</p>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              )}
+            </Card>
 
-              <div className="rounded-3xl border border-[#2d3a52] bg-[#1b2435]/80 p-6 shadow-xl">
-                <h2 className="text-2xl font-black">Últimas atividades</h2>
-                <div className="mt-5 grid gap-5 lg:grid-cols-2">
-                  <div>
-                    <h3 className="font-black text-[#ffb088]">Provas recentes</h3>
-                    <div className="mt-3 space-y-3">
-                      {latestAttempts.length === 0 && <p className="text-sm text-zinc-400">Nenhuma prova realizada.</p>}
-                      {latestAttempts.map((attempt) => {
-                        const profile = profileById.get(attempt.user_id);
-                        const course = attempt.course_id ? courseById.get(attempt.course_id) : null;
+            <Card>
+              <CardTitle
+                action={
+                  overdueRows.length > 0 && (
+                    <button type="button" onClick={exportOverdue} className={exportButton}>
+                      <Download size={16} aria-hidden="true" /> CSV
+                    </button>
+                  )
+                }
+              >
+                <span className="inline-flex items-center gap-2">
+                  <AlertTriangle size={18} className="text-red-600" aria-hidden="true" /> Prazos vencidos
+                </span>
+              </CardTitle>
+              {!hasDueDates ? (
+                <EmptyState title="Prazos ainda não ativados" description="Rode supabase/v3.1_experiencia_relatorios.sql para habilitar prazos." />
+              ) : overdueRows.length === 0 ? (
+                <EmptyState title="Nenhum atraso" description="Todos os prazos estão em dia." />
+              ) : (
+                <ul className="max-h-[420px] divide-y divide-line overflow-y-auto">
+                  {overdueRows.slice(0, 50).map((row) => (
+                    <li key={row.enrollment.id} className="flex items-center justify-between gap-3 py-2.5">
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-semibold text-ink">{row.profile.full_name}</p>
+                        <p className="truncate text-xs text-ink-muted">
+                          {row.course.title} · {row.store}
+                        </p>
+                      </div>
+                      <Badge tone="red">{row.overdueDays} dia(s)</Badge>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </Card>
+          </div>
+
+          <Card>
+            <CardTitle action={<span className="text-sm text-ink-muted">{rows.length} matrícula(s)</span>}>Detalhe das matrículas</CardTitle>
+            {rows.length === 0 ? (
+              <EmptyState title="Nenhuma matrícula encontrada" />
+            ) : (
+              <>
+                <div className="mobile-scroll">
+                  <table className="w-full min-w-[860px] text-left text-sm">
+                    <thead className="text-xs uppercase tracking-wide text-ink-muted">
+                      <tr className="border-b border-line">
+                        <th className="py-2 pr-3 font-semibold">Colaborador</th>
+                        <th className="py-2 pr-3 font-semibold">Loja</th>
+                        <th className="py-2 pr-3 font-semibold">Curso</th>
+                        <th className="py-2 pr-3 font-semibold">Situação</th>
+                        <th className="py-2 pr-3 text-right font-semibold">Nota</th>
+                        <th className="py-2 pr-3 font-semibold">Prazo</th>
+                        <th className="w-36 py-2 font-semibold">Progresso</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-line">
+                      {pagedRows.map((row) => {
+                        const score = bestScore.get(scoreKey(row.profile.id, row.course.id));
                         return (
-                          <div key={attempt.id} className="rounded-2xl border border-[#2d3a52] bg-[#080c18]/60 p-4">
-                            <p className="text-sm font-bold">{profile?.full_name || 'Usuário não encontrado'}</p>
-                            <p className="mt-1 text-xs text-zinc-400">{course?.title || 'Curso não vinculado'}</p>
-                            <p className="mt-2 text-xs text-zinc-500">Nota {Number(attempt.score || 0)}% • {attempt.status === 'passed' ? 'Aprovado' : 'Reprovado/Pendente'}</p>
-                          </div>
+                          <tr key={row.enrollment.id}>
+                            <td className="py-2.5 pr-3">
+                              <p className="font-semibold text-ink">{row.profile.full_name}</p>
+                              <p className="text-xs text-ink-muted">{row.position}</p>
+                            </td>
+                            <td className="py-2.5 pr-3 text-ink-soft">{row.store}</td>
+                            <td className="py-2.5 pr-3 text-ink-soft">{row.course.title}</td>
+                            <td className="py-2.5 pr-3">
+                              <Badge tone={enrollmentStatusTone[row.enrollment.status || 'not_started'] || 'neutral'}>
+                                {enrollmentStatusLabel[row.enrollment.status || 'not_started'] || row.enrollment.status}
+                              </Badge>
+                            </td>
+                            <td className="py-2.5 pr-3 text-right">{score === undefined ? '—' : `${score}%`}</td>
+                            <td className={`py-2.5 pr-3 ${row.overdueDays !== null ? 'font-semibold text-red-700' : 'text-ink-soft'}`}>
+                              {row.enrollment.due_date ? formatDate(row.enrollment.due_date) : '—'}
+                            </td>
+                            <td className="py-2.5">
+                              <ProgressBar value={Number(row.enrollment.progress || 0)} />
+                            </td>
+                          </tr>
                         );
                       })}
-                    </div>
-                  </div>
-
-                  <div>
-                    <h3 className="font-black text-[#ffb088]">Certificados recentes</h3>
-                    <div className="mt-3 space-y-3">
-                      {latestCertificates.length === 0 && <p className="text-sm text-zinc-400">Nenhum certificado emitido.</p>}
-                      {latestCertificates.map((certificate) => {
-                        const profile = profileById.get(certificate.user_id);
-                        const course = courseById.get(certificate.course_id);
-                        return (
-                          <div key={certificate.id} className="rounded-2xl border border-[#2d3a52] bg-[#080c18]/60 p-4">
-                            <p className="text-sm font-bold">{profile?.full_name || 'Usuário não encontrado'}</p>
-                            <p className="mt-1 text-xs text-zinc-400">{course?.title || 'Curso não encontrado'}</p>
-                            <p className="mt-2 text-xs text-zinc-500">Emitido em {certificate.issued_at ? new Date(certificate.issued_at).toLocaleDateString('pt-BR') : 'data não registrada'}</p>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </div>
+                    </tbody>
+                  </table>
                 </div>
-              </div>
-            </section>
-          </>
-        )}
-      </div>
-    </main>
+                {totalPages > 1 && (
+                  <div className="mt-4 flex items-center justify-between text-sm">
+                    <button type="button" disabled={page === 0} onClick={() => setPage((p) => p - 1)} className="rounded-lg border border-line px-3 py-1.5 font-semibold text-brand disabled:opacity-40">
+                      Anterior
+                    </button>
+                    <span className="text-ink-muted">
+                      Página {page + 1} de {totalPages}
+                    </span>
+                    <button type="button" disabled={page + 1 >= totalPages} onClick={() => setPage((p) => p + 1)} className="rounded-lg border border-line px-3 py-1.5 font-semibold text-brand disabled:opacity-40">
+                      Próxima
+                    </button>
+                  </div>
+                )}
+              </>
+            )}
+          </Card>
+
+          <p className="flex items-center gap-2 text-xs text-ink-muted">
+            <Award size={14} aria-hidden="true" /> Os arquivos CSV abrem direto no Excel (separador ponto e vírgula).
+          </p>
+        </div>
+      )}
+    </PageContainer>
   );
 }

@@ -105,62 +105,62 @@ export default function NovoCursoPage() {
   }
 
   return (
-    <main className="min-h-screen p-6 text-white md:p-10">
+    <main className="min-h-screen p-6 text-ink md:p-10">
       <div className="mx-auto max-w-7xl">
-        <section className="mb-8 rounded-[2rem] border border-[#2d3a52] bg-[#1b2435]/90 p-8 shadow-2xl">
-          <p className="text-sm uppercase tracking-[0.35em] text-[#f36b2a]">
+        <section className="mb-8 rounded-[2rem] border border-line bg-surface p-8 shadow-sm">
+          <p className="text-sm uppercase tracking-[0.35em] text-brand">
             Administração
           </p>
 
-          <h1 className="mt-4 text-4xl font-black md:text-5xl">
+          <h1 className="mt-4 text-4xl font-bold md:text-5xl">
             Criar novo curso
           </h1>
 
-          <p className="mt-3 max-w-3xl text-zinc-300">
+          <p className="mt-3 max-w-3xl text-ink-soft">
             Cadastre treinamentos com vídeos, textos, PDFs, imagens, provas e
             regras de aprovação para os colaboradores da Nacar.
           </p>
         </section>
 
         {successMessage && (
-          <div className="mb-6 rounded-3xl border border-green-500/40 bg-green-500/10 p-5 text-green-200">
+          <div className="mb-6 rounded-3xl border border-green-200 bg-green-50 p-5 text-green-800">
             {successMessage}
           </div>
         )}
 
         {errorMessage && (
-          <div className="mb-6 rounded-3xl border border-red-500/40 bg-red-500/10 p-5 text-red-200">
+          <div className="mb-6 rounded-3xl border border-red-200 bg-red-50 p-5 text-red-700">
             {errorMessage}
           </div>
         )}
 
         <div className="grid gap-6 xl:grid-cols-3">
           <section className="xl:col-span-2">
-            <div className="rounded-3xl border border-[#2d3a52] bg-[#1b2435]/80 p-6 shadow-xl">
-              <h2 className="text-2xl font-black">Informações do curso</h2>
+            <div className="rounded-3xl border border-line bg-surface p-6 shadow-xl">
+              <h2 className="text-2xl font-bold">Informações do curso</h2>
 
               <div className="mt-6 grid gap-5">
                 <div>
-                  <label className="mb-2 block text-sm font-bold text-zinc-300">
+                  <label className="mb-2 block text-sm font-bold text-ink-soft">
                     Nome do curso
                   </label>
                   <input
                     value={title}
                     onChange={(event) => setTitle(event.target.value)}
-                    className="w-full rounded-2xl border border-[#2d3a52] bg-[#080c18]/80 px-5 py-4 text-white outline-none placeholder:text-zinc-600 focus:border-[#f36b2a]"
+                    className="w-full rounded-2xl border border-line bg-surface-muted px-5 py-4 text-ink outline-none placeholder:text-ink-faint focus:border-brand focus:ring-2 focus:ring-brand/15"
                     placeholder="Ex: Atendimento Nacar"
                   />
                 </div>
 
                 <div className="grid gap-5 md:grid-cols-2">
                   <div>
-                    <label className="mb-2 block text-sm font-bold text-zinc-300">
+                    <label className="mb-2 block text-sm font-bold text-ink-soft">
                       Categoria
                     </label>
                     <select
                       value={categoryId}
                       onChange={(event) => setCategoryId(event.target.value)}
-                      className="w-full rounded-2xl border border-[#2d3a52] bg-[#080c18]/80 px-5 py-4 text-white outline-none focus:border-[#f36b2a]"
+                      className="w-full rounded-2xl border border-line bg-surface-muted px-5 py-4 text-ink outline-none focus:border-brand focus:ring-2 focus:ring-brand/15"
                     >
                       {loadingCategories && (
                         <option>Carregando categorias...</option>
@@ -176,13 +176,13 @@ export default function NovoCursoPage() {
                   </div>
 
                   <div>
-                    <label className="mb-2 block text-sm font-bold text-zinc-300">
+                    <label className="mb-2 block text-sm font-bold text-ink-soft">
                       Tipo do curso
                     </label>
                     <select
                       value={courseType}
                       onChange={(event) => setCourseType(event.target.value)}
-                      className="w-full rounded-2xl border border-[#2d3a52] bg-[#080c18]/80 px-5 py-4 text-white outline-none focus:border-[#f36b2a]"
+                      className="w-full rounded-2xl border border-line bg-surface-muted px-5 py-4 text-ink outline-none focus:border-brand focus:ring-2 focus:ring-brand/15"
                     >
                       <option>Obrigatório</option>
                       <option>Opcional</option>
@@ -193,48 +193,48 @@ export default function NovoCursoPage() {
                 </div>
 
                 <div>
-                  <label className="mb-2 block text-sm font-bold text-zinc-300">
+                  <label className="mb-2 block text-sm font-bold text-ink-soft">
                     Descrição
                   </label>
                   <textarea
                     value={description}
                     onChange={(event) => setDescription(event.target.value)}
                     rows={5}
-                    className="w-full rounded-2xl border border-[#2d3a52] bg-[#080c18]/80 px-5 py-4 text-white outline-none placeholder:text-zinc-600 focus:border-[#f36b2a]"
+                    className="w-full rounded-2xl border border-line bg-surface-muted px-5 py-4 text-ink outline-none placeholder:text-ink-faint focus:border-brand focus:ring-2 focus:ring-brand/15"
                     placeholder="Descreva o objetivo do curso..."
                   />
                 </div>
               </div>
             </div>
 
-            <div className="mt-6 rounded-3xl border border-[#2d3a52] bg-[#1b2435]/80 p-6 shadow-xl">
-              <h2 className="text-2xl font-black">Conteúdo do curso</h2>
-              <p className="mt-2 text-sm text-zinc-400">
+            <div className="mt-6 rounded-3xl border border-line bg-surface p-6 shadow-xl">
+              <h2 className="text-2xl font-bold">Conteúdo do curso</h2>
+              <p className="mt-2 text-sm text-ink-muted">
                 No próximo passo vamos salvar aulas, PDFs, vídeos e imagens no
                 Supabase Storage.
               </p>
 
               <div className="mt-6 grid gap-5 md:grid-cols-3">
-                <div className="rounded-3xl border border-dashed border-[#2d3a52] bg-[#080c18]/60 p-6 text-center hover:border-[#f36b2a]">
-                  <p className="text-4xl font-black text-[#f36b2a]">+</p>
+                <div className="rounded-3xl border border-dashed border-line bg-surface-muted p-6 text-center hover:border-brand">
+                  <p className="text-4xl font-bold text-brand">+</p>
                   <h3 className="mt-3 font-bold">Adicionar vídeo</h3>
-                  <p className="mt-2 text-xs leading-5 text-zinc-500">
+                  <p className="mt-2 text-xs leading-5 text-ink-muted">
                     MP4, link externo ou vídeo de treinamento.
                   </p>
                 </div>
 
-                <div className="rounded-3xl border border-dashed border-[#2d3a52] bg-[#080c18]/60 p-6 text-center hover:border-[#f36b2a]">
-                  <p className="text-4xl font-black text-[#f36b2a]">+</p>
+                <div className="rounded-3xl border border-dashed border-line bg-surface-muted p-6 text-center hover:border-brand">
+                  <p className="text-4xl font-bold text-brand">+</p>
                   <h3 className="mt-3 font-bold">Adicionar PDF</h3>
-                  <p className="mt-2 text-xs leading-5 text-zinc-500">
+                  <p className="mt-2 text-xs leading-5 text-ink-muted">
                     Manuais, apostilas, catálogos e checklists.
                   </p>
                 </div>
 
-                <div className="rounded-3xl border border-dashed border-[#2d3a52] bg-[#080c18]/60 p-6 text-center hover:border-[#f36b2a]">
-                  <p className="text-4xl font-black text-[#f36b2a]">+</p>
+                <div className="rounded-3xl border border-dashed border-line bg-surface-muted p-6 text-center hover:border-brand">
+                  <p className="text-4xl font-bold text-brand">+</p>
                   <h3 className="mt-3 font-bold">Adicionar imagem</h3>
-                  <p className="mt-2 text-xs leading-5 text-zinc-500">
+                  <p className="mt-2 text-xs leading-5 text-ink-muted">
                     Capa do curso, banners ou material visual.
                   </p>
                 </div>
@@ -243,30 +243,30 @@ export default function NovoCursoPage() {
           </section>
 
           <aside className="space-y-6">
-            <div className="rounded-3xl border border-[#2d3a52] bg-[#1b2435]/80 p-6 shadow-xl">
-              <h2 className="text-2xl font-black">Configuração da prova</h2>
+            <div className="rounded-3xl border border-line bg-surface p-6 shadow-xl">
+              <h2 className="text-2xl font-bold">Configuração da prova</h2>
 
               <div className="mt-6 space-y-5">
                 <div>
-                  <label className="mb-2 block text-sm font-bold text-zinc-300">
+                  <label className="mb-2 block text-sm font-bold text-ink-soft">
                     Nota mínima
                   </label>
                   <input
                     value={minimumScore}
                     onChange={(event) => setMinimumScore(event.target.value)}
-                    className="w-full rounded-2xl border border-[#2d3a52] bg-[#080c18]/80 px-5 py-4 text-white outline-none placeholder:text-zinc-600 focus:border-[#f36b2a]"
+                    className="w-full rounded-2xl border border-line bg-surface-muted px-5 py-4 text-ink outline-none placeholder:text-ink-faint focus:border-brand focus:ring-2 focus:ring-brand/15"
                     placeholder="Ex: 80"
                   />
                 </div>
 
                 <div>
-                  <label className="mb-2 block text-sm font-bold text-zinc-300">
+                  <label className="mb-2 block text-sm font-bold text-ink-soft">
                     Tentativas permitidas
                   </label>
                   <select
                     value={maxAttempts}
                     onChange={(event) => setMaxAttempts(event.target.value)}
-                    className="w-full rounded-2xl border border-[#2d3a52] bg-[#080c18]/80 px-5 py-4 text-white outline-none focus:border-[#f36b2a]"
+                    className="w-full rounded-2xl border border-line bg-surface-muted px-5 py-4 text-ink outline-none focus:border-brand focus:ring-2 focus:ring-brand/15"
                   >
                     <option value="1">1 tentativa</option>
                     <option value="2">2 tentativas</option>
@@ -276,7 +276,7 @@ export default function NovoCursoPage() {
                 </div>
 
                 <div>
-                  <label className="mb-2 block text-sm font-bold text-zinc-300">
+                  <label className="mb-2 block text-sm font-bold text-ink-soft">
                     Liberar certificado
                   </label>
                   <select
@@ -284,7 +284,7 @@ export default function NovoCursoPage() {
                     onChange={(event) =>
                       setCertificateEnabled(event.target.value)
                     }
-                    className="w-full rounded-2xl border border-[#2d3a52] bg-[#080c18]/80 px-5 py-4 text-white outline-none focus:border-[#f36b2a]"
+                    className="w-full rounded-2xl border border-line bg-surface-muted px-5 py-4 text-ink outline-none focus:border-brand focus:ring-2 focus:ring-brand/15"
                   >
                     <option>Sim</option>
                     <option>Não</option>
@@ -293,11 +293,11 @@ export default function NovoCursoPage() {
               </div>
             </div>
 
-            <div className="rounded-3xl border border-[#f36b2a]/30 bg-[#f36b2a]/10 p-6 shadow-xl">
-              <h2 className="text-xl font-black text-[#ffb088]">
+            <div className="rounded-3xl border border-accent/40 bg-accent-soft p-6 shadow-xl">
+              <h2 className="text-xl font-bold text-accent-ink">
                 Publicação
               </h2>
-              <p className="mt-3 text-sm leading-6 text-zinc-300">
+              <p className="mt-3 text-sm leading-6 text-ink-soft">
                 Agora o curso será salvo diretamente na tabela courses do
                 Supabase.
               </p>
@@ -306,14 +306,14 @@ export default function NovoCursoPage() {
                 type="button"
                 onClick={handleSaveCourse}
                 disabled={saving}
-                className="mt-6 w-full rounded-2xl bg-[#f36b2a] px-5 py-4 text-lg font-black text-white shadow-[0_0_28px_rgba(243,107,42,0.35)] hover:bg-[#ff6a24] disabled:cursor-not-allowed disabled:opacity-60"
+                className="mt-6 w-full rounded-2xl bg-brand px-5 py-4 text-lg font-bold text-white shadow-sm hover:bg-brand-strong disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {saving ? 'Salvando...' : 'Salvar curso'}
               </button>
 
               <a
                 href="/admin"
-                className="mt-3 block text-center text-sm font-bold text-zinc-400 hover:text-white"
+                className="mt-3 block text-center text-sm font-bold text-ink-muted hover:text-brand"
               >
                 Voltar para administração
               </a>

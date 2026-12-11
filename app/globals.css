@@ -1,15 +1,38 @@
 @import "tailwindcss";
 
-:root {
-  --nacar-orange: #f36b2a;
-  --nacar-orange-strong: #ff6a24;
-  --nacar-dark: #080c18;
-  --nacar-card: #1b2435;
-  --nacar-card-soft: #111827;
-  --nacar-border: #2d3a52;
+/* =====================================================
+   Faculdade Nacar — tokens do padrão Grupo Nacar (v3.0)
+   Azul Nacar dominante, laranja como destaque, fundo claro.
+   ===================================================== */
+@theme {
+  --color-brand: #27408d;
+  --color-brand-strong: #1e3270;
+  --color-brand-soft: #e9edf7;
+  --color-accent: #f18827;
+  --color-accent-strong: #fb8b21;
+  --color-accent-soft: #fef3e8;
+  --color-accent-ink: #88625c;
+  --color-brand-logo: #f05b23;
+  --color-muted-red: #88625c;
+  --color-muted-orange: #be7540;
 
-  background: var(--nacar-dark);
-  color: #ffffff;
+  --color-ink: #35363a;
+  --color-ink-soft: #4b4d52;
+  --color-ink-muted: #686b72;
+  --color-ink-faint: #9a9ca3;
+
+  --color-canvas: #f3f5fa;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f6f8fc;
+  --color-line: #dde2ec;
+
+  --font-sans: "Inter Variable", "Inter", Arial, Helvetica, sans-serif;
+}
+
+:root {
+  color-scheme: light;
+  background: var(--color-canvas);
+  color: var(--color-ink);
 }
 
 * {
@@ -22,11 +45,11 @@ html {
 
 body {
   margin: 0;
-  background:
-    radial-gradient(circle at top left, rgba(243, 107, 42, 0.22), transparent 28%),
-    radial-gradient(circle at bottom right, rgba(243, 107, 42, 0.16), transparent 30%),
-    linear-gradient(145deg, #090d1a 0%, #101827 45%, #060914 100%);
-  color: #ffffff;
+  min-height: 100vh;
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
 }
 
 button,
@@ -34,9 +57,36 @@ a {
   cursor: pointer;
 }
 
+button:disabled {
+  cursor: not-allowed;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+}
+
 ::selection {
-  background: var(--nacar-orange);
+  background: var(--color-brand);
   color: #ffffff;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--color-ink-faint);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
 }
 
 /* Impressão do certificado */
@@ -53,7 +103,7 @@ a {
     margin: 0 !important;
     padding: 0 !important;
     overflow: hidden !important;
-    background: #101827 !important;
+    background: #ffffff !important;
   }
 
   body {
@@ -85,7 +135,7 @@ a {
     margin: 0 !important;
     padding: 0 !important;
     overflow: hidden !important;
-    background: #101827 !important;
+    background: #ffffff !important;
   }
 
   #certificate-print {
@@ -102,8 +152,8 @@ a {
     overflow: hidden !important;
     border: 0 !important;
     border-radius: 0 !important;
-    background: #101827 !important;
-    color: #ffffff !important;
+    background: #ffffff !important;
+    color: #35363a !important;
     box-shadow: none !important;
     page-break-before: avoid !important;
     page-break-after: avoid !important;
@@ -123,7 +173,7 @@ a {
     height: 100% !important;
     padding: 9mm !important;
     overflow: hidden !important;
-    border: 1px solid #2d3a52 !important;
+    border: 1px solid #dde2ec !important;
     box-sizing: border-box !important;
   }
 
@@ -148,21 +198,21 @@ a {
     font-size: 8px !important;
     letter-spacing: 0.35em !important;
     line-height: 1.2 !important;
-    color: #f36b2a !important;
+    color: #27408d !important;
   }
 
   .certificate-logo {
     margin-top: 5mm !important;
     font-size: 42px !important;
     line-height: 0.95 !important;
-    color: #f36b2a !important;
+    color: #27408d !important;
   }
 
   .certificate-subtitle {
     margin-top: 2mm !important;
     font-size: 9px !important;
     line-height: 1.2 !important;
-    color: #d4d4d8 !important;
+    color: #4b4d52 !important;
   }
 
   .certificate-number {
@@ -170,8 +220,8 @@ a {
     max-width: 62mm !important;
     padding: 5mm !important;
     border-radius: 12px !important;
-    border: 1px solid rgba(243, 107, 42, 0.35) !important;
-    background: rgba(8, 12, 24, 0.72) !important;
+    border: 1px solid #f18827 !important;
+    background: #fef3e8 !important;
   }
 
   .certificate-number p {
@@ -194,14 +244,14 @@ a {
     margin-top: 7mm !important;
     font-size: 12px !important;
     line-height: 1.45 !important;
-    color: #d4d4d8 !important;
+    color: #4b4d52 !important;
   }
 
   .certificate-course {
     margin-top: 4mm !important;
     font-size: 31px !important;
     line-height: 1.08 !important;
-    color: #f36b2a !important;
+    color: #27408d !important;
   }
 
   .certificate-description {
@@ -209,7 +259,7 @@ a {
     margin-top: 6mm !important;
     font-size: 11px !important;
     line-height: 1.55 !important;
-    color: #d4d4d8 !important;
+    color: #4b4d52 !important;
   }
 
   .certificate-info {
@@ -222,15 +272,15 @@ a {
   .certificate-info-card {
     padding: 4mm !important;
     border-radius: 12px !important;
-    border: 1px solid #2d3a52 !important;
-    background: rgba(8, 12, 24, 0.62) !important;
+    border: 1px solid #dde2ec !important;
+    background: #f6f8fc !important;
   }
 
   .certificate-info-card p:first-child {
     font-size: 7px !important;
     letter-spacing: 0.28em !important;
     line-height: 1.2 !important;
-    color: #a1a1aa !important;
+    color: #686b72 !important;
   }
 
   .certificate-info-card p:last-child {
@@ -255,7 +305,7 @@ a {
 
   .certificate-footer p + p {
     font-size: 7px !important;
-    color: #71717a !important;
+    color: #686b72 !important;
   }
 
   .certificate-signature {
@@ -265,7 +315,7 @@ a {
 
   .certificate-signature .h-px {
     height: 1px !important;
-    background: #f36b2a !important;
+    background: #f18827 !important;
   }
 }
 
@@ -313,7 +363,7 @@ table {
 
 /* v2.1 — acabamento de produção */
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 }
 
 button,
@@ -333,4 +383,26 @@ textarea {
   h1 {
     word-break: keep-all;
   }
+}
+
+/* v3.0 — certificado com logo oficial */
+@media print {
+  .certificate-logo-img {
+    height: 15mm !important;
+    width: auto !important;
+  }
+
+  .certificate-glow-left,
+  .certificate-glow-right {
+    display: none !important;
+  }
+}
+
+/* v3.0 — itens de grid nunca estouram a largura no celular */
+.grid > * {
+  min-width: 0;
+}
+
+h1, h2, h3 {
+  overflow-wrap: anywhere;
 }

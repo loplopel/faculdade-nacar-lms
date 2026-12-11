@@ -23,6 +23,7 @@ type TrainingPath = {
   audience_group_id: string | null;
   is_active: boolean | null;
   created_at: string | null;
+  deadline_days?: number | null;
 };
 
 type Course = {
@@ -130,6 +131,7 @@ export default function AdminTrainingPathsPage() {
   const [selectedCourseId, setSelectedCourseId] = useState('');
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
+  const [deadlineDays, setDeadlineDays] = useState('');
   const [audienceType, setAudienceType] = useState<AudienceType>('all');
   const [audienceRole, setAudienceRole] = useState<Role>('funcionario');
   const [audienceStoreId, setAudienceStoreId] = useState('');
@@ -283,7 +285,7 @@ export default function AdminTrainingPathsPage() {
     const [pathsResult, coursesResult, storesResult, positionsResult, groupsResult, profilesResult, groupMembersResult, pathCoursesResult, enrollmentsResult] = await Promise.all([
       supabase
         .from('training_paths')
-        .select('id, name, description, audience_type, audience_role, audience_store_id, audience_position_id, audience_group_id, is_active, created_at')
+        .select('*')
         .order('created_at', { ascending: false }),
       supabase
         .from('courses')
@@ -370,6 +372,7 @@ export default function AdminTrainingPathsPage() {
     setEditingId(null);
     setName('');
     setDescription('');
+    setDeadlineDays('');
     setAudienceType('all');
     setAudienceRole('funcionario');
     setAudienceStoreId('');
@@ -382,6 +385,7 @@ export default function AdminTrainingPathsPage() {
     setEditingId(path.id);
     setName(path.name || '');
     setDescription(path.description || '');
+    setDeadlineDays(path.deadline_days ? String(path.deadline_days) : '');
     setAudienceType(path.audience_type || 'all');
     setAudienceRole((path.audience_role as Role) || 'funcionario');
     setAudienceStoreId(path.audience_store_id || '');
@@ -417,7 +421,10 @@ export default function AdminTrainingPathsPage() {
 
     setSaving(true);
 
-    const payload = {
+    const deadlineNumber = deadlineDays ? Math.min(365, Math.max(1, Math.round(Number(deadlineDays)))) : null;
+    const editingPath = editingId ? paths.find((item) => item.id === editingId) : null;
+
+    const payload: Record<string, unknown> = {
       name: name.trim(),
       description: description.trim() || null,
       audience_type: audienceType,
@@ -428,6 +435,9 @@ export default function AdminTrainingPathsPage() {
       is_active: isActive,
       updated_at: new Date().toISOString(),
     };
+
+    // Prazo padrão (v3.1): só envia se preenchido ou se precisa limpar um valor antigo.
+    if (deadlineNumber || editingPath?.deadline_days) payload.deadline_days = deadlineNumber;
 
     const { error } = editingId
       ? await supabase.from('training_paths').update(payload).eq('id', editingId)
@@ -531,6 +541,10 @@ export default function AdminTrainingPathsPage() {
       return;
     }
 
+    const dueDate = path.deadline_days
+      ? new Date(Date.now() + path.deadline_days * 86_400_000).toISOString().slice(0, 10)
+      : null;
+
     const rows = users.flatMap((profile) =>
       coursesInPath.map((pathCourse) => ({
         user_id: profile.id,
@@ -538,12 +552,15 @@ export default function AdminTrainingPathsPage() {
         status: 'not_started',
         progress: 0,
         updated_at: new Date().toISOString(),
+        ...(dueDate ? { due_date: dueDate } : {}),
       }))
     );
 
+    // ignoreDuplicates: true -> só cria matrículas novas. Antes (v1.9) reaplicar a
+    // trilha zerava o progresso e a aprovação de quem já tinha concluído.
     const { error } = await supabase.from('enrollments').upsert(rows, {
       onConflict: 'user_id,course_id',
-      ignoreDuplicates: false,
+      ignoreDuplicates: true,
     });
 
     setApplying(false);
@@ -559,8 +576,8 @@ export default function AdminTrainingPathsPage() {
 
   if (loading) {
     return (
-      <main className="min-h-screen p-4 text-white md:p-10">
-        <div className="rounded-3xl border border-[#2d3a52] bg-[#1b2435]/80 p-6">
+      <main className="min-h-screen p-4 text-ink md:p-10">
+        <div className="rounded-3xl border border-line bg-surface p-6">
           Carregando trilhas...
         </div>
       </main>
@@ -568,23 +585,23 @@ export default function AdminTrainingPathsPage() {
   }
 
   return (
-    <main className="min-h-screen p-4 text-white md:p-10">
+    <main className="min-h-screen p-4 text-ink md:p-10">
       <div className="mx-auto max-w-7xl">
-        <section className="mb-6 rounded-[2rem] border border-[#2d3a52] bg-[#1b2435]/90 p-6 shadow-2xl md:p-8">
+        <section className="mb-6 rounded-[2rem] border border-line bg-surface p-6 shadow-sm md:p-8">
           <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-start">
             <div>
-              <p className="text-xs uppercase tracking-[0.3em] text-[#f36b2a] md:text-sm">
+              <p className="text-xs uppercase tracking-[0.3em] text-brand md:text-sm">
                 LMS Corporativo
               </p>
-              <h1 className="mt-4 text-3xl font-black md:text-5xl">Trilhas obrigatórias</h1>
-              <p className="mt-3 max-w-3xl text-sm leading-6 text-zinc-300 md:text-base">
+              <h1 className="mt-4 text-3xl font-bold md:text-5xl">Trilhas obrigatórias</h1>
+              <p className="mt-3 max-w-3xl text-sm leading-6 text-ink-soft md:text-base">
                 Crie trilhas por loja, cargo, grupo ou perfil e matricule automaticamente os colaboradores nos cursos obrigatórios.
               </p>
             </div>
 
             <a
               href="/admin"
-              className="rounded-full border border-[#2d3a52] bg-white/5 px-5 py-3 text-center text-sm font-bold text-zinc-300 hover:border-[#f36b2a] hover:text-white"
+              className="rounded-full border border-line bg-surface-muted px-5 py-3 text-center text-sm font-bold text-ink-soft hover:border-brand hover:text-brand"
             >
               Voltar ao admin
             </a>
@@ -592,29 +609,29 @@ export default function AdminTrainingPathsPage() {
         </section>
 
         {successMessage && (
-          <div className="mb-5 rounded-3xl border border-green-500/40 bg-green-500/10 p-4 text-green-200">
+          <div className="mb-5 rounded-3xl border border-green-200 bg-green-50 p-4 text-green-800">
             {successMessage}
           </div>
         )}
 
         {errorMessage && (
-          <div className="mb-5 rounded-3xl border border-red-500/40 bg-red-500/10 p-4 text-red-200">
+          <div className="mb-5 rounded-3xl border border-red-200 bg-red-50 p-4 text-red-700">
             {errorMessage}
           </div>
         )}
 
         {!canManage(currentProfile) ? (
-          <section className="rounded-[2rem] border border-red-500/40 bg-red-500/10 p-6 text-red-100">
+          <section className="rounded-[2rem] border border-red-200 bg-red-50 p-6 text-red-700">
             Acesso restrito a administradores, gestores e instrutores.
           </section>
         ) : (
           <div className="grid gap-6 xl:grid-cols-[430px_minmax(0,1fr)]">
             <div className="grid gap-6">
-              <section className="rounded-[2rem] border border-[#2d3a52] bg-[#1b2435]/90 p-5 shadow-2xl md:p-7">
+              <section className="rounded-[2rem] border border-line bg-surface p-5 shadow-sm md:p-7">
                 <div className="mb-5 flex items-start justify-between gap-3">
                   <div>
-                    <h2 className="text-2xl font-black">{editingId ? 'Editar trilha' : 'Nova trilha'}</h2>
-                    <p className="mt-2 text-sm text-zinc-400">
+                    <h2 className="text-2xl font-bold">{editingId ? 'Editar trilha' : 'Nova trilha'}</h2>
+                    <p className="mt-2 text-sm text-ink-muted">
                       Defina público, cursos e aplique a trilha para gerar matrículas.
                     </p>
                   </div>
@@ -623,7 +640,7 @@ export default function AdminTrainingPathsPage() {
                     <button
                       type="button"
                       onClick={resetForm}
-                      className="rounded-full border border-[#2d3a52] bg-white/5 px-4 py-2 text-xs font-bold text-zinc-300"
+                      className="rounded-full border border-line bg-surface-muted px-4 py-2 text-xs font-bold text-ink-soft"
                     >
                       Cancelar
                     </button>
@@ -632,31 +649,45 @@ export default function AdminTrainingPathsPage() {
 
                 <div className="grid gap-4">
                   <label className="grid gap-2">
-                    <span className="text-sm font-bold text-zinc-300">Nome da trilha</span>
+                    <span className="text-sm font-bold text-ink-soft">Nome da trilha</span>
                     <input
                       value={name}
                       onChange={(event) => setName(event.target.value)}
-                      className="rounded-2xl border border-[#2d3a52] bg-[#080c18] px-4 py-3 text-white outline-none focus:border-[#f36b2a]"
+                      className="rounded-2xl border border-line bg-surface-muted px-4 py-3 text-ink outline-none focus:border-brand focus:ring-2 focus:ring-brand/15"
                       placeholder="Ex.: Integração Nacar"
                     />
                   </label>
 
                   <label className="grid gap-2">
-                    <span className="text-sm font-bold text-zinc-300">Descrição</span>
+                    <span className="text-sm font-bold text-ink-soft">Descrição</span>
                     <textarea
                       value={description}
                       onChange={(event) => setDescription(event.target.value)}
-                      className="min-h-28 rounded-2xl border border-[#2d3a52] bg-[#080c18] px-4 py-3 text-white outline-none focus:border-[#f36b2a]"
+                      className="min-h-28 rounded-2xl border border-line bg-surface-muted px-4 py-3 text-ink outline-none focus:border-brand focus:ring-2 focus:ring-brand/15"
                       placeholder="Explique o objetivo da trilha"
                     />
                   </label>
 
                   <label className="grid gap-2">
-                    <span className="text-sm font-bold text-zinc-300">Público da trilha</span>
+                    <span className="text-sm font-bold text-ink-soft">Prazo para concluir (dias, opcional)</span>
+                    <input
+                      type="number"
+                      min={1}
+                      max={365}
+                      value={deadlineDays}
+                      onChange={(event) => setDeadlineDays(event.target.value)}
+                      className="rounded-2xl border border-line bg-surface-muted px-4 py-3 text-ink outline-none focus:border-brand focus:ring-2 focus:ring-brand/15"
+                      placeholder="Ex.: 30"
+                    />
+                    <span className="text-xs text-ink-muted">Ao aplicar a trilha, as novas matrículas recebem esse prazo.</span>
+                  </label>
+
+                  <label className="grid gap-2">
+                    <span className="text-sm font-bold text-ink-soft">Público da trilha</span>
                     <select
                       value={audienceType}
                       onChange={(event) => setAudienceType(event.target.value as AudienceType)}
-                      className="rounded-2xl border border-[#2d3a52] bg-[#080c18] px-4 py-3 text-white outline-none focus:border-[#f36b2a]"
+                      className="rounded-2xl border border-line bg-surface-muted px-4 py-3 text-ink outline-none focus:border-brand focus:ring-2 focus:ring-brand/15"
                     >
                       {audienceOptions.map((option) => (
                         <option key={option.value} value={option.value}>
@@ -664,18 +695,18 @@ export default function AdminTrainingPathsPage() {
                         </option>
                       ))}
                     </select>
-                    <span className="text-xs text-zinc-500">
+                    <span className="text-xs text-ink-muted">
                       {audienceOptions.find((option) => option.value === audienceType)?.description}
                     </span>
                   </label>
 
                   {audienceType === 'role' && (
                     <label className="grid gap-2">
-                      <span className="text-sm font-bold text-zinc-300">Perfil</span>
+                      <span className="text-sm font-bold text-ink-soft">Perfil</span>
                       <select
                         value={audienceRole}
                         onChange={(event) => setAudienceRole(event.target.value as Role)}
-                        className="rounded-2xl border border-[#2d3a52] bg-[#080c18] px-4 py-3 text-white outline-none focus:border-[#f36b2a]"
+                        className="rounded-2xl border border-line bg-surface-muted px-4 py-3 text-ink outline-none focus:border-brand focus:ring-2 focus:ring-brand/15"
                       >
                         {roleOptions.map((role) => (
                           <option key={role.value} value={role.value}>
@@ -688,11 +719,11 @@ export default function AdminTrainingPathsPage() {
 
                   {audienceType === 'store' && (
                     <label className="grid gap-2">
-                      <span className="text-sm font-bold text-zinc-300">Loja</span>
+                      <span className="text-sm font-bold text-ink-soft">Loja</span>
                       <select
                         value={audienceStoreId}
                         onChange={(event) => setAudienceStoreId(event.target.value)}
-                        className="rounded-2xl border border-[#2d3a52] bg-[#080c18] px-4 py-3 text-white outline-none focus:border-[#f36b2a]"
+                        className="rounded-2xl border border-line bg-surface-muted px-4 py-3 text-ink outline-none focus:border-brand focus:ring-2 focus:ring-brand/15"
                       >
                         <option value="">Selecione</option>
                         {stores.map((store) => (
@@ -706,11 +737,11 @@ export default function AdminTrainingPathsPage() {
 
                   {audienceType === 'position' && (
                     <label className="grid gap-2">
-                      <span className="text-sm font-bold text-zinc-300">Cargo</span>
+                      <span className="text-sm font-bold text-ink-soft">Cargo</span>
                       <select
                         value={audiencePositionId}
                         onChange={(event) => setAudiencePositionId(event.target.value)}
-                        className="rounded-2xl border border-[#2d3a52] bg-[#080c18] px-4 py-3 text-white outline-none focus:border-[#f36b2a]"
+                        className="rounded-2xl border border-line bg-surface-muted px-4 py-3 text-ink outline-none focus:border-brand focus:ring-2 focus:ring-brand/15"
                       >
                         <option value="">Selecione</option>
                         {positions.map((position) => (
@@ -724,11 +755,11 @@ export default function AdminTrainingPathsPage() {
 
                   {audienceType === 'group' && (
                     <label className="grid gap-2">
-                      <span className="text-sm font-bold text-zinc-300">Grupo</span>
+                      <span className="text-sm font-bold text-ink-soft">Grupo</span>
                       <select
                         value={audienceGroupId}
                         onChange={(event) => setAudienceGroupId(event.target.value)}
-                        className="rounded-2xl border border-[#2d3a52] bg-[#080c18] px-4 py-3 text-white outline-none focus:border-[#f36b2a]"
+                        className="rounded-2xl border border-line bg-surface-muted px-4 py-3 text-ink outline-none focus:border-brand focus:ring-2 focus:ring-brand/15"
                       >
                         <option value="">Selecione</option>
                         {groups.map((group) => (
@@ -740,40 +771,40 @@ export default function AdminTrainingPathsPage() {
                     </label>
                   )}
 
-                  <label className="flex items-center gap-3 rounded-2xl border border-[#2d3a52] bg-[#080c18]/70 p-4">
+                  <label className="flex items-center gap-3 rounded-2xl border border-line bg-surface-muted p-4">
                     <input
                       type="checkbox"
                       checked={isActive}
                       onChange={(event) => setIsActive(event.target.checked)}
                       className="h-5 w-5"
                     />
-                    <span className="text-sm font-bold text-zinc-300">Trilha ativa</span>
+                    <span className="text-sm font-bold text-ink-soft">Trilha ativa</span>
                   </label>
 
                   <button
                     type="button"
                     onClick={savePath}
                     disabled={saving}
-                    className="rounded-full bg-[#f36b2a] px-6 py-4 text-sm font-black text-white hover:bg-[#ff6a24] disabled:opacity-60"
+                    className="rounded-full bg-brand px-6 py-4 text-sm font-bold text-white hover:bg-brand-strong disabled:opacity-60"
                   >
                     {saving ? 'Salvando...' : editingId ? 'Salvar alterações' : 'Cadastrar trilha'}
                   </button>
                 </div>
               </section>
 
-              <section className="rounded-[2rem] border border-[#2d3a52] bg-[#1b2435]/90 p-5 shadow-2xl md:p-7">
-                <h2 className="text-2xl font-black">Cursos da trilha</h2>
-                <p className="mt-2 text-sm leading-6 text-zinc-400">
+              <section className="rounded-[2rem] border border-line bg-surface p-5 shadow-sm md:p-7">
+                <h2 className="text-2xl font-bold">Cursos da trilha</h2>
+                <p className="mt-2 text-sm leading-6 text-ink-muted">
                   Vincule os cursos que fazem parte da trilha selecionada.
                 </p>
 
                 <div className="mt-5 grid gap-4">
                   <label className="grid gap-2">
-                    <span className="text-sm font-bold text-zinc-300">Trilha</span>
+                    <span className="text-sm font-bold text-ink-soft">Trilha</span>
                     <select
                       value={selectedPathId}
                       onChange={(event) => setSelectedPathId(event.target.value)}
-                      className="rounded-2xl border border-[#2d3a52] bg-[#080c18] px-4 py-3 text-white outline-none focus:border-[#f36b2a]"
+                      className="rounded-2xl border border-line bg-surface-muted px-4 py-3 text-ink outline-none focus:border-brand focus:ring-2 focus:ring-brand/15"
                     >
                       <option value="">Selecione</option>
                       {paths.map((path) => (
@@ -785,11 +816,11 @@ export default function AdminTrainingPathsPage() {
                   </label>
 
                   <label className="grid gap-2">
-                    <span className="text-sm font-bold text-zinc-300">Curso</span>
+                    <span className="text-sm font-bold text-ink-soft">Curso</span>
                     <select
                       value={selectedCourseId}
                       onChange={(event) => setSelectedCourseId(event.target.value)}
-                      className="rounded-2xl border border-[#2d3a52] bg-[#080c18] px-4 py-3 text-white outline-none focus:border-[#f36b2a]"
+                      className="rounded-2xl border border-line bg-surface-muted px-4 py-3 text-ink outline-none focus:border-brand focus:ring-2 focus:ring-brand/15"
                     >
                       <option value="">Selecione</option>
                       {courses.map((course) => (
@@ -803,7 +834,7 @@ export default function AdminTrainingPathsPage() {
                   <button
                     type="button"
                     onClick={addCourseToPath}
-                    className="rounded-full bg-[#f36b2a] px-6 py-4 text-sm font-black text-white hover:bg-[#ff6a24]"
+                    className="rounded-full bg-brand px-6 py-4 text-sm font-bold text-white hover:bg-brand-strong"
                   >
                     Adicionar curso à trilha
                   </button>
@@ -811,11 +842,11 @@ export default function AdminTrainingPathsPage() {
               </section>
             </div>
 
-            <section className="rounded-[2rem] border border-[#2d3a52] bg-[#1b2435]/90 p-5 shadow-2xl md:p-7">
+            <section className="rounded-[2rem] border border-line bg-surface p-5 shadow-sm md:p-7">
               <div className="mb-5 flex flex-col justify-between gap-4 md:flex-row md:items-center">
                 <div>
-                  <h2 className="text-2xl font-black">Trilhas cadastradas</h2>
-                  <p className="mt-1 text-sm text-zinc-400">
+                  <h2 className="text-2xl font-bold">Trilhas cadastradas</h2>
+                  <p className="mt-1 text-sm text-ink-muted">
                     {filteredPaths.length} de {paths.length} trilha(s).
                   </p>
                 </div>
@@ -823,14 +854,14 @@ export default function AdminTrainingPathsPage() {
                 <input
                   value={search}
                   onChange={(event) => setSearch(event.target.value)}
-                  className="rounded-2xl border border-[#2d3a52] bg-[#080c18] px-4 py-3 text-white outline-none focus:border-[#f36b2a]"
+                  className="rounded-2xl border border-line bg-surface-muted px-4 py-3 text-ink outline-none focus:border-brand focus:ring-2 focus:ring-brand/15"
                   placeholder="Buscar trilha"
                 />
               </div>
 
               <div className="space-y-4">
                 {filteredPaths.length === 0 && (
-                  <div className="rounded-3xl border border-[#2d3a52] bg-[#080c18]/60 p-6 text-zinc-400">
+                  <div className="rounded-3xl border border-line bg-surface-muted p-6 text-ink-muted">
                     Nenhuma trilha encontrada.
                   </div>
                 )}
@@ -840,25 +871,25 @@ export default function AdminTrainingPathsPage() {
                   const coursesInPath = pathCoursesByPath.get(path.id) || [];
 
                   return (
-                    <article key={path.id} className="rounded-3xl border border-[#2d3a52] bg-[#080c18]/60 p-5">
+                    <article key={path.id} className="rounded-3xl border border-line bg-surface-muted p-5">
                       <div className="flex flex-col justify-between gap-4 xl:flex-row xl:items-start">
                         <div className="min-w-0">
                           <div className="flex flex-wrap items-center gap-2">
-                            <h3 className="break-words text-xl font-black">{path.name}</h3>
+                            <h3 className="break-words text-xl font-bold">{path.name}</h3>
                             <span
                               className={`rounded-full border px-3 py-1 text-xs font-bold ${
                                 path.is_active
-                                  ? 'border-green-500/40 bg-green-500/10 text-green-200'
-                                  : 'border-zinc-500/40 bg-zinc-500/10 text-zinc-300'
+                                  ? 'border-green-200 bg-green-50 text-green-800'
+                                  : 'border-line bg-surface-muted text-ink-soft'
                               }`}
                             >
                               {path.is_active ? 'Ativa' : 'Inativa'}
                             </span>
                           </div>
-                          <p className="mt-2 text-sm leading-6 text-zinc-400">
+                          <p className="mt-2 text-sm leading-6 text-ink-muted">
                             {path.description || 'Sem descrição cadastrada.'}
                           </p>
-                          <p className="mt-3 text-sm font-bold text-[#ffb088]">
+                          <p className="mt-3 text-sm font-bold text-accent-ink">
                             {getAudienceLabel(path)}
                           </p>
                         </div>
@@ -867,14 +898,14 @@ export default function AdminTrainingPathsPage() {
                           <button
                             type="button"
                             onClick={() => editPath(path)}
-                            className="rounded-full border border-[#2d3a52] bg-white/5 px-4 py-2 text-xs font-bold text-zinc-300 hover:border-[#f36b2a]"
+                            className="rounded-full border border-line bg-surface-muted px-4 py-2 text-xs font-bold text-ink-soft hover:border-brand"
                           >
                             Editar
                           </button>
                           <button
                             type="button"
                             onClick={() => togglePath(path)}
-                            className="rounded-full border border-[#2d3a52] bg-white/5 px-4 py-2 text-xs font-bold text-zinc-300 hover:border-[#f36b2a]"
+                            className="rounded-full border border-line bg-surface-muted px-4 py-2 text-xs font-bold text-ink-soft hover:border-brand"
                           >
                             {path.is_active ? 'Inativar' : 'Ativar'}
                           </button>
@@ -882,7 +913,7 @@ export default function AdminTrainingPathsPage() {
                             type="button"
                             onClick={() => applyPath(path)}
                             disabled={applying || path.is_active === false}
-                            className="rounded-full bg-[#f36b2a] px-4 py-2 text-xs font-black text-white hover:bg-[#ff6a24] disabled:opacity-50"
+                            className="rounded-full bg-brand px-4 py-2 text-xs font-bold text-white hover:bg-brand-strong disabled:opacity-50"
                           >
                             {applying ? 'Aplicando...' : 'Aplicar trilha'}
                           </button>
@@ -890,29 +921,29 @@ export default function AdminTrainingPathsPage() {
                       </div>
 
                       <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-                        <div className="rounded-2xl border border-[#2d3a52] bg-[#101827] p-4">
-                          <p className="text-xs uppercase tracking-[0.2em] text-zinc-500">Público</p>
-                          <p className="mt-2 text-2xl font-black">{stats.users}</p>
+                        <div className="rounded-2xl border border-line bg-surface-muted p-4">
+                          <p className="text-xs uppercase tracking-[0.2em] text-ink-muted">Público</p>
+                          <p className="mt-2 text-2xl font-bold">{stats.users}</p>
                         </div>
-                        <div className="rounded-2xl border border-[#2d3a52] bg-[#101827] p-4">
-                          <p className="text-xs uppercase tracking-[0.2em] text-zinc-500">Cursos</p>
-                          <p className="mt-2 text-2xl font-black">{stats.courses}</p>
+                        <div className="rounded-2xl border border-line bg-surface-muted p-4">
+                          <p className="text-xs uppercase tracking-[0.2em] text-ink-muted">Cursos</p>
+                          <p className="mt-2 text-2xl font-bold">{stats.courses}</p>
                         </div>
-                        <div className="rounded-2xl border border-[#2d3a52] bg-[#101827] p-4">
-                          <p className="text-xs uppercase tracking-[0.2em] text-zinc-500">Matrículas</p>
-                          <p className="mt-2 text-2xl font-black">{stats.existingEnrollments}/{stats.expectedEnrollments}</p>
+                        <div className="rounded-2xl border border-line bg-surface-muted p-4">
+                          <p className="text-xs uppercase tracking-[0.2em] text-ink-muted">Matrículas</p>
+                          <p className="mt-2 text-2xl font-bold">{stats.existingEnrollments}/{stats.expectedEnrollments}</p>
                         </div>
-                        <div className="rounded-2xl border border-[#2d3a52] bg-[#101827] p-4">
-                          <p className="text-xs uppercase tracking-[0.2em] text-zinc-500">Progresso médio</p>
-                          <p className="mt-2 text-2xl font-black">{stats.averageProgress}%</p>
+                        <div className="rounded-2xl border border-line bg-surface-muted p-4">
+                          <p className="text-xs uppercase tracking-[0.2em] text-ink-muted">Progresso médio</p>
+                          <p className="mt-2 text-2xl font-bold">{stats.averageProgress}%</p>
                         </div>
                       </div>
 
                       <div className="mt-5">
-                        <p className="mb-3 text-sm font-black text-zinc-300">Cursos vinculados</p>
+                        <p className="mb-3 text-sm font-bold text-ink-soft">Cursos vinculados</p>
 
                         {coursesInPath.length === 0 ? (
-                          <div className="rounded-2xl border border-dashed border-[#2d3a52] p-4 text-sm text-zinc-500">
+                          <div className="rounded-2xl border border-dashed border-line p-4 text-sm text-ink-muted">
                             Nenhum curso vinculado a esta trilha.
                           </div>
                         ) : (
@@ -921,12 +952,12 @@ export default function AdminTrainingPathsPage() {
                               const course = getCourse(pathCourse);
 
                               return (
-                                <div key={pathCourse.id} className="flex flex-col justify-between gap-3 rounded-2xl border border-[#2d3a52] bg-[#101827] p-3 text-sm md:flex-row md:items-center">
+                                <div key={pathCourse.id} className="flex flex-col justify-between gap-3 rounded-2xl border border-line bg-surface-muted p-3 text-sm md:flex-row md:items-center">
                                   <div className="min-w-0">
-                                    <p className="truncate font-bold text-white">
+                                    <p className="truncate font-bold text-ink">
                                       {Number(pathCourse.order_index || 1)}. {course?.title || 'Curso sem título'}
                                     </p>
-                                    <p className="truncate text-xs text-zinc-500">
+                                    <p className="truncate text-xs text-ink-muted">
                                       {course?.status || 'status não informado'}
                                     </p>
                                   </div>
@@ -935,7 +966,7 @@ export default function AdminTrainingPathsPage() {
                                     {course?.slug && (
                                       <a
                                         href={`/cursos/${course.slug}`}
-                                        className="rounded-full border border-[#2d3a52] bg-white/5 px-3 py-2 text-xs font-bold text-zinc-300 hover:border-[#f36b2a]"
+                                        className="rounded-full border border-line bg-surface-muted px-3 py-2 text-xs font-bold text-ink-soft hover:border-brand"
                                       >
                                         Ver curso
                                       </a>
@@ -943,7 +974,7 @@ export default function AdminTrainingPathsPage() {
                                     <button
                                       type="button"
                                       onClick={() => removeCourseFromPath(pathCourse)}
-                                      className="rounded-full border border-red-500/40 bg-red-500/10 px-3 py-2 text-xs font-bold text-red-200"
+                                      className="rounded-full border border-red-200 bg-red-50 px-3 py-2 text-xs font-bold text-red-700"
                                     >
                                       Remover
                                     </button>
