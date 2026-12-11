@@ -113,6 +113,12 @@ function situationLabel(situation: string | null, isActive: boolean | null) {
   return isActive ? 'Ativo' : 'Inativo';
 }
 
+function getPasswordError(password: string) {
+  if (password.length < 8) return 'A senha precisa ter pelo menos 8 caracteres.';
+  if (!/[A-Za-z]/.test(password) || !/\d/.test(password)) return 'A senha precisa ter letras e números.';
+  return null;
+}
+
 function isAdminOrManager(profile: CurrentProfile | null) {
   return profile?.role === 'admin' || profile?.role === 'gestor';
 }
@@ -367,9 +373,12 @@ export default function AdminUsersPage() {
       return;
     }
 
-    if (!editingProfileId && password.trim().length < 6) {
-      setErrorMessage('Informe uma senha inicial com pelo menos 6 caracteres.');
-      return;
+    if (!editingProfileId) {
+      const passwordError = getPasswordError(password.trim());
+      if (passwordError) {
+        setErrorMessage(passwordError);
+        return;
+      }
     }
 
     setSaving(true);
@@ -394,13 +403,14 @@ export default function AdminUsersPage() {
 
   async function handleResetPassword(profile: Profile) {
     const newPassword = window.prompt(
-      `Digite a nova senha inicial para ${profile.full_name}. Use pelo menos 6 caracteres.`
+      `Digite a nova senha inicial para ${profile.full_name}. Use pelo menos 8 caracteres, com letras e números.`
     );
 
     if (!newPassword) return;
 
-    if (newPassword.trim().length < 6) {
-      setErrorMessage('A nova senha precisa ter pelo menos 6 caracteres.');
+    const newPasswordError = getPasswordError(newPassword.trim());
+    if (newPasswordError) {
+      setErrorMessage(newPasswordError);
       return;
     }
 
@@ -495,6 +505,10 @@ export default function AdminUsersPage() {
   }
 
   const canManage = isAdminOrManager(currentProfile);
+  const assignableRoleOptions =
+    currentProfile?.role === 'admin'
+      ? roleOptions
+      : roleOptions.filter((option) => option.value === 'funcionario' || option.value === 'instrutor');
 
   return (
     <main className="min-h-screen p-6 text-white md:p-10">
@@ -600,7 +614,7 @@ export default function AdminUsersPage() {
                       placeholder="Ex.: nacar123"
                     />
                     <span className="text-xs leading-5 text-zinc-500">
-                      Use pelo menos 6 caracteres. O colaborador usará essa senha no primeiro acesso.
+                      Use pelo menos 8 caracteres, com letras e números. O colaborador usará essa senha no primeiro acesso.
                     </span>
                   </label>
                 )}
@@ -613,7 +627,7 @@ export default function AdminUsersPage() {
                       onChange={(event) => setRole(event.target.value as Role)}
                       className="rounded-2xl border border-[#2d3a52] bg-[#080c18] px-4 py-3 text-white outline-none focus:border-[#f36b2a]"
                     >
-                      {roleOptions.map((option) => (
+                      {assignableRoleOptions.map((option) => (
                         <option key={option.value} value={option.value}>
                           {option.label}
                         </option>

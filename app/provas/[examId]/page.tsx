@@ -23,7 +23,6 @@ type Exam = {
 type QuestionOption = {
   id: string;
   option_text: string;
-  is_correct: boolean | null;
   order_index: number;
 };
 
@@ -188,27 +187,15 @@ export default function ExamPage() {
         }
       }
 
-      const { data: questionsData, error: questionsError } = await supabase
-        .from("questions")
-        .select(
-          `
-          id,
-          question_text,
-          points,
-          order_index,
-          question_options (
-            id,
-            option_text,
-            is_correct,
-            order_index
-          )
-        `,
-        )
-        .eq("exam_id", examId)
-        .order("order_index", { ascending: true });
+      // v3.0: perguntas chegam SEM gabarito, via função segura no banco.
+      const { data: questionsData, error: questionsError } = await supabase.rpc(
+        "get_exam_questions",
+        { p_exam_id: examId },
+      );
 
       if (questionsError) {
-        setErrorMessage(`Erro ao buscar perguntas: ${questionsError.message}`);
+        setGateMessage(questionsError.message || "Não foi possível carregar a prova.");
+        setExam(normalizedExam);
         setLoading(false);
         return;
       }
@@ -295,123 +282,38 @@ export default function ExamPage() {
 
     setSending(true);
 
-    const totalPoints = questions.reduce(
-      (sum, question) => sum + Number(question.points || 1),
-      0,
+    // v3.0: a correção, a nota, o certificado e a matrícula são gravados
+    // pelo banco (função submit_exam). O navegador nunca vê o gabarito.
+    const { data: submitData, error: submitError } = await supabase.rpc(
+      "submit_exam",
+      { p_exam_id: exam.id, p_answers: answers },
     );
 
-    let earnedPoints = 0;
-    let correctCount = 0;
-
-    const calculatedAnswers = questions.map((question) => {
-      const selectedOptionId = answers[question.id];
-      const selectedOption = question.question_options.find(
-        (option) => option.id === selectedOptionId,
-      );
-
-      const isCorrect = Boolean(selectedOption?.is_correct);
-
-      if (isCorrect) {
-        earnedPoints += Number(question.points || 1);
-        correctCount += 1;
-      }
-
-      return {
-        question_id: question.id,
-        selected_option_id: selectedOptionId,
-        is_correct: isCorrect,
-      };
-    });
-
-    const score =
-      totalPoints > 0 ? Math.round((earnedPoints / totalPoints) * 100) : 0;
-
-    const status =
-      score >= Number(exam.minimum_score || 80) ? "passed" : "failed";
-
-    const { data: attemptData, error: attemptError } = await supabase
-      .from("exam_attempts")
-      .insert({
-        user_id: currentUserId,
-        exam_id: exam.id,
-        course_id: exam.course_id,
-        score,
-        status,
-        finished_at: new Date().toISOString(),
-      })
-      .select("id")
-      .single();
-
-    if (attemptError || !attemptData) {
+    if (submitError || !submitData) {
       setSending(false);
-      setErrorMessage(
-        `Erro ao salvar tentativa: ${attemptError?.message || "sem retorno"}`,
-      );
+      setErrorMessage(submitError?.message || "Não foi possível enviar a prova. Tente novamente.");
       return;
     }
 
-    const answersPayload = calculatedAnswers.map((answer) => ({
-      attempt_id: attemptData.id,
-      question_id: answer.question_id,
-      selected_option_id: answer.selected_option_id,
-      is_correct: answer.is_correct,
-    }));
+    const submitted = submitData as {
+      score: number;
+      status: string;
+      correct: number;
+      total: number;
+      attempts_used: number;
+    };
 
-    const { error: answersError } = await supabase
-      .from("exam_answers")
-      .insert(answersPayload);
+    setAttemptsUsed(Number(submitted.attempts_used || attemptsUsed + 1));
 
-    if (answersError) {
-      setSending(false);
-      setErrorMessage(`Erro ao salvar respostas: ${answersError.message}`);
-      return;
-    }
-
-    setAttemptsUsed((current) => current + 1);
-
-    if (status === "passed") {
+    if (submitted.status === "passed") {
       setAlreadyPassed(true);
-
-      await supabase.from("certificates").upsert(
-        {
-          user_id: currentUserId,
-          course_id: exam.course_id,
-          certificate_url: null,
-          issued_at: new Date().toISOString(),
-        },
-        {
-          onConflict: "user_id,course_id",
-        },
-      );
-
-      await supabase
-        .from("enrollments")
-        .update({
-          status: "approved",
-          progress: 100,
-          completed_at: new Date().toISOString(),
-        })
-        .eq("user_id", currentUserId)
-        .eq("course_id", exam.course_id);
-    }
-
-    if (status === "failed") {
-      await supabase
-        .from("enrollments")
-        .update({
-          status: "failed",
-          progress: 100,
-          completed_at: new Date().toISOString(),
-        })
-        .eq("user_id", currentUserId)
-        .eq("course_id", exam.course_id);
     }
 
     setResult({
-      score,
-      status,
-      correct: correctCount,
-      total: questions.length,
+      score: Number(submitted.score || 0),
+      status: submitted.status,
+      correct: Number(submitted.correct || 0),
+      total: Number(submitted.total || questions.length),
     });
 
     setSending(false);

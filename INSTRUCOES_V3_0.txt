@@ -1,0 +1,39 @@
+FACULDADE NACAR LMS - V3.0 BLINDAGEM DE SEGURANCA
+
+O QUE MUDOU
+- Funcionario nao consegue mais alterar o proprio perfil (role, loja, situacao).
+  So nome, telefone e WhatsApp.
+- Gestor so cria/edita/redefine senha de FUNCIONARIO e INSTRUTOR.
+  Admin e gestor so podem ser gerenciados por admin.
+- Prova: o gabarito nao vai mais para o navegador. A correcao, a nota,
+  o certificado e a matricula sao gravados pelo banco (submit_exam).
+- Aluno nao consegue mais criar certificado nem marcar matricula como aprovada.
+- Certificados ganham codigo de validacao (verification_code).
+- Senhas: minimo 8 caracteres com letras e numeros.
+- Headers de seguranca (CSP, anti-clickjacking, HSTS etc.) no next.config.js.
+- Dependencias fixadas (sem "latest"). Removido @supabase/auth-helpers-nextjs (nao era usado).
+- APIs nao expoem mais mensagens internas do banco.
+
+ORDEM CORRETA (igual a v2.0)
+1) npm.cmd install   (atualiza o package-lock com as versoes fixas)
+2) npm.cmd run build
+3) git add . / git commit / git push (branch v3.0-seguranca -> merge na main)
+4) Aguarde o deploy da Vercel.
+5) Rode supabase/v3.0_security_hardening.sql no SQL Editor do Supabase.
+   ATENCAO: entre os passos 4 e 5 a tela de prova fica indisponivel
+   (ela ja usa as funcoes novas). Faca fora do horario de uso.
+
+TESTES
+[ ] Admin entra em /admin e ve as perguntas em /admin/provas/.../perguntas
+[ ] Funcionario faz uma prova: ve as perguntas, envia, recebe a nota
+[ ] Funcionario aprovado ve o certificado em /certificados
+[ ] Gestor tenta criar um admin -> deve ser recusado
+[ ] Gestor tenta redefinir a senha de um admin -> deve ser recusado
+[ ] Video do YouTube/Vimeo e PDF de aula abrem normalmente
+
+RECOMENDACAO (manual, no painel do Supabase)
+- Storage > buckets: se estiverem marcados como "Public", qualquer pessoa com o
+  link consegue abrir o arquivo, mesmo sem login. Para conteudo sigiloso, o
+  proximo passo e tornar os buckets privados e usar links assinados (fase futura).
+- Authentication > Providers > Email: desative "Allow new users to sign up"
+  (os usuarios sao criados so pelo admin).

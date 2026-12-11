@@ -1,200 +1,122 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createClient } from '@supabase/supabase-js';
 import { supabaseAdmin } from '../../../../lib/supabaseAdmin';
+import {
+  AuthError,
+  allowedRoles,
+  canManageRole,
+  isUuid,
+  isValidEmail,
+  rateLimit,
+  requireManager,
+  validatePassword,
+  type Role,
+} from '../../../../lib/serverAuth';
 
-type Role = 'admin' | 'gestor' | 'instrutor' | 'funcionario';
 type Situation = 'active' | 'inactive' | 'blocked';
 
-const allowedRoles: Role[] = ['admin', 'gestor', 'instrutor', 'funcionario'];
 const allowedSituations: Situation[] = ['active', 'inactive', 'blocked'];
 
-function normalizeText(value: unknown) {
-  return typeof value === 'string' ? value.trim() : '';
+function text(value: unknown, max = 200) {
+  return typeof value === 'string' ? value.trim().slice(0, max) : '';
 }
 
-function normalizeNullableText(value: unknown) {
-  const text = normalizeText(value);
-  return text || null;
-}
-
-function isActiveProfile(profile: { is_active: boolean | null; situation: string | null }) {
-  const situation = String(profile.situation || '').toLowerCase();
-  return profile.is_active !== false && !['inactive', 'inativo', 'blocked', 'bloqueado'].includes(situation);
-}
-
-async function getRequesterProfile(request: NextRequest) {
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  const authorization = request.headers.get('authorization') || '';
-  const token = authorization.replace('Bearer ', '').trim();
-
-  if (!supabaseUrl || !anonKey || !token) {
-    return { error: 'Sessão não encontrada. Faça login novamente.', profile: null };
-  }
-
-  const requesterClient = createClient(supabaseUrl, anonKey, {
-    global: {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-    },
-  });
-
-  const {
-    data: { user },
-    error: userError,
-  } = await requesterClient.auth.getUser(token);
-
-  if (userError || !user) {
-    return { error: 'Sessão inválida. Faça login novamente.', profile: null };
-  }
-
-  const userEmail = String(user.email || '').trim().toLowerCase();
-
-  // Primeiro tenta ler o perfil com a própria sessão do usuário.
-  // Isso evita falha quando o Supabase/Vercel ainda está com cache de service role
-  // ou quando o profile foi encontrado normalmente pelo cliente, mas não pela rota admin.
-  let profile = null as null | { id: string; role: string | null; is_active: boolean | null; situation: string | null };
-  let profileErrorMessage = '';
-
-  const { data: profileBySession, error: profileBySessionError } = await requesterClient
-    .from('profiles')
-    .select('id, role, is_active, situation')
-    .eq('id', user.id)
-    .maybeSingle();
-
-  if (profileBySessionError) {
-    profileErrorMessage = profileBySessionError.message;
-  }
-
-  profile = profileBySession;
-
-  // Fallback seguro pela service role: busca por ID ou e-mail.
-  // O e-mail ajuda quando algum profile antigo ficou com ID diferente.
-  if (!profile) {
-    let adminQuery = supabaseAdmin
-      .from('profiles')
-      .select('id, role, is_active, situation')
-      .eq('id', user.id)
-      .maybeSingle();
-
-    const { data: profileById, error: profileByIdError } = await adminQuery;
-
-    if (profileByIdError) {
-      profileErrorMessage = profileByIdError.message;
-    }
-
-    profile = profileById;
-  }
-
-  if (!profile && userEmail) {
-    const { data: profileByEmail, error: profileByEmailError } = await supabaseAdmin
-      .from('profiles')
-      .select('id, role, is_active, situation')
-      .ilike('email', userEmail)
-      .maybeSingle();
-
-    if (profileByEmailError) {
-      profileErrorMessage = profileByEmailError.message;
-    }
-
-    profile = profileByEmail;
-  }
-
-  if (!profile) {
-    return {
-      error: `Perfil do administrador não encontrado para ${userEmail || user.id}.${
-        profileErrorMessage ? ` Detalhe: ${profileErrorMessage}` : ''
-      }`,
-      profile: null,
-    };
-  }
-
-  const requesterRole = String(profile.role || '').toLowerCase();
-
-  if (!['admin', 'gestor'].includes(requesterRole) || !isActiveProfile(profile)) {
-    return { error: 'Você não tem permissão para criar usuários.', profile: null };
-  }
-
-  return { error: null, profile };
+function nullableText(value: unknown, max = 200) {
+  return text(value, max) || null;
 }
 
 export async function POST(request: NextRequest) {
   try {
-    const requester = await getRequesterProfile(request);
+    const requester = await requireManager(request);
 
-    if (requester.error) {
-      return NextResponse.json({ error: requester.error }, { status: 403 });
+    if (!rateLimit(`create-user:${requester.id}`, 30)) {
+      return NextResponse.json({ error: 'Muitas tentativas. Aguarde um minuto.' }, { status: 429 });
     }
 
-    const body = await request.json();
-    const fullName = normalizeText(body.fullName);
-    const email = normalizeText(body.email).toLowerCase();
-    const password = normalizeText(body.password);
-    const role = allowedRoles.includes(body.role) ? (body.role as Role) : 'funcionario';
-    const situation = allowedSituations.includes(body.situation) ? (body.situation as Situation) : 'active';
+    const body = await request.json().catch(() => null);
+
+    if (!body || typeof body !== 'object') {
+      return NextResponse.json({ error: 'Dados inválidos.' }, { status: 400 });
+    }
+
+    const fullName = text(body.fullName, 120);
+    const email = text(body.email, 254).toLowerCase();
+    const password = typeof body.password === 'string' ? body.password : '';
+    const role: Role = allowedRoles.includes(body.role) ? body.role : 'funcionario';
+    const situation: Situation = allowedSituations.includes(body.situation) ? body.situation : 'active';
+    const storeId = nullableText(body.storeId, 36);
+
+    if (!canManageRole(requester.role, role)) {
+      return NextResponse.json(
+        { error: 'Gestores só podem criar funcionários e instrutores.' },
+        { status: 403 }
+      );
+    }
 
     if (!fullName) {
       return NextResponse.json({ error: 'Informe o nome do usuário.' }, { status: 400 });
     }
 
-    if (!email || !email.includes('@')) {
+    if (!isValidEmail(email)) {
       return NextResponse.json({ error: 'Informe um e-mail válido.' }, { status: 400 });
     }
 
-    if (!password || password.length < 6) {
-      return NextResponse.json({ error: 'Informe uma senha inicial com pelo menos 6 caracteres.' }, { status: 400 });
+    const passwordError = validatePassword(password);
+    if (passwordError) {
+      return NextResponse.json({ error: passwordError }, { status: 400 });
+    }
+
+    if (storeId && !isUuid(storeId)) {
+      return NextResponse.json({ error: 'Loja inválida.' }, { status: 400 });
     }
 
     const { data: createdUser, error: createError } = await supabaseAdmin.auth.admin.createUser({
       email,
       password,
       email_confirm: true,
-      user_metadata: {
-        full_name: fullName,
-        name: fullName,
-      },
+      user_metadata: { full_name: fullName, name: fullName },
     });
 
     if (createError || !createdUser.user) {
-      const message = createError?.message || 'Não foi possível criar o login do usuário.';
+      const message = createError?.message || '';
+      const duplicated = /already|registered|exists/i.test(message);
+      if (!duplicated) console.error('[api/admin/users] createUser', message);
+
       return NextResponse.json(
         {
-          error:
-            message.includes('already') || message.includes('registered')
-              ? 'Já existe um login cadastrado com este e-mail no Supabase Auth.'
-              : message,
+          error: duplicated
+            ? 'Já existe um login cadastrado com este e-mail.'
+            : 'Não foi possível criar o login do usuário.',
         },
-        { status: 400 }
+        { status: duplicated ? 409 : 400 }
       );
     }
 
-    const profilePayload = {
-      id: createdUser.user.id,
-      full_name: fullName,
-      email,
-      role,
-      position: normalizeNullableText(body.position),
-      store_id: normalizeNullableText(body.storeId),
-      region: normalizeNullableText(body.region),
-      seller_name: normalizeNullableText(body.sellerName),
-      phone: normalizeNullableText(body.phone),
-      whatsapp: normalizeNullableText(body.whatsapp),
-      situation,
-      is_active: situation === 'active',
-      updated_at: new Date().toISOString(),
-    };
-
-    const { error: profileError } = await supabaseAdmin.from('profiles').upsert(profilePayload, {
-      onConflict: 'id',
-    });
+    const { error: profileError } = await supabaseAdmin.from('profiles').upsert(
+      {
+        id: createdUser.user.id,
+        full_name: fullName,
+        email,
+        role,
+        position: nullableText(body.position, 120),
+        store_id: storeId,
+        region: nullableText(body.region, 120),
+        seller_name: nullableText(body.sellerName, 120),
+        phone: nullableText(body.phone, 30),
+        whatsapp: nullableText(body.whatsapp, 30),
+        situation,
+        is_active: situation === 'active',
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: 'id' }
+    );
 
     if (profileError) {
+      console.error('[api/admin/users] profile upsert', profileError.message);
+      // Desfaz o login para não deixar usuário "órfão" sem perfil.
+      await supabaseAdmin.auth.admin.deleteUser(createdUser.user.id).catch(() => undefined);
+
       return NextResponse.json(
-        {
-          error: `Login criado, mas houve erro ao criar o perfil interno: ${profileError.message}`,
-          userId: createdUser.user.id,
-        },
+        { error: 'Não foi possível criar o perfil interno. Nenhum usuário foi criado.' },
         { status: 500 }
       );
     }
@@ -205,7 +127,11 @@ export async function POST(request: NextRequest) {
       message: 'Usuário criado com login e perfil interno.',
     });
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'Erro inesperado ao criar usuário.';
-    return NextResponse.json({ error: message }, { status: 500 });
+    if (error instanceof AuthError) {
+      return NextResponse.json({ error: error.message }, { status: error.status });
+    }
+
+    console.error('[api/admin/users] erro inesperado', error);
+    return NextResponse.json({ error: 'Erro inesperado ao criar usuário.' }, { status: 500 });
   }
 }
