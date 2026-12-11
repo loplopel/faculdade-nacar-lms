@@ -1,4 +1,18 @@
+# dependências e build
 node_modules
 .next
-.env.local
+out
+*.tsbuildinfo
+next-env.d.ts
+
+# variáveis de ambiente (NUNCA subir para o GitHub)
+.env
+.env*.local
+
+# Vercel
 .vercel
+
+# sistema
+.DS_Store
+Thumbs.db
+*.log
