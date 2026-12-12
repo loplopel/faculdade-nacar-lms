@@ -441,6 +441,13 @@ revoke all on function public.nacar_protect_enrollments() from public, anon, aut
 --    Obs.: buckets marcados como "Public" no painel continuam acessíveis
 --    pela URL pública. Ver recomendação no INSTRUCOES_V3_0.txt.
 -- -----------------------------------------------------
+-- Remove as policies antigas da v1.7, que deixavam QUALQUER usuário logado
+-- enviar, sobrescrever e apagar vídeos/PDFs dos cursos (somavam com as da v2.0).
+drop policy if exists "lms_storage_read_public_buckets" on storage.objects;
+drop policy if exists "lms_storage_insert_authenticated_buckets" on storage.objects;
+drop policy if exists "lms_storage_update_authenticated_buckets" on storage.objects;
+drop policy if exists "lms_storage_delete_authenticated_buckets" on storage.objects;
+
 drop policy if exists "v2_storage_read_course_files" on storage.objects;
 drop policy if exists "v3_storage_read_course_files" on storage.objects;
 create policy "v3_storage_read_course_files"
