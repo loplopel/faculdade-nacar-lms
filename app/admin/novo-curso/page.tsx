@@ -76,7 +76,7 @@ export default function NovoCursoPage() {
 
     const slug = createSlug(title);
 
-    const { error } = await supabase.from('courses').insert({
+    const { data: created, error } = await supabase.from('courses').insert({
       title,
       slug,
       description,
@@ -85,16 +85,22 @@ export default function NovoCursoPage() {
       is_required: courseType === 'Obrigatório',
       minimum_score: Number(minimumScore) || 80,
       certificate_enabled: certificateEnabled === 'Sim',
-    });
+    }).select('id').single();
 
-    setSaving(false);
-
-    if (error) {
-      setErrorMessage(`Erro ao salvar curso: ${error.message}`);
+    if (error || !created) {
+      setSaving(false);
+      setErrorMessage(
+        error?.message?.includes('duplicate')
+          ? 'Já existe um curso com esse nome. Escolha outro nome.'
+          : `Erro ao salvar curso: ${error?.message || 'sem retorno'}`,
+      );
       return;
     }
 
-    setSuccessMessage('Curso salvo com sucesso no Supabase.');
+    // Próximo passo: cadastrar as aulas (vídeo, PDF, texto, imagem) deste curso.
+    setSuccessMessage('Curso salvo! Abrindo o cadastro de aulas...');
+    window.location.href = `/admin/cursos/${created.id}/aulas`;
+    return;
 
     setTitle('');
     setDescription('');
@@ -207,38 +213,21 @@ export default function NovoCursoPage() {
               </div>
             </div>
 
-            <div className="mt-6 rounded-3xl border border-line bg-surface p-6 shadow-xl">
-              <h2 className="text-2xl font-bold">Conteúdo do curso</h2>
-              <p className="mt-2 text-sm text-ink-muted">
-                No próximo passo vamos salvar aulas, PDFs, vídeos e imagens no
-                Supabase Storage.
-              </p>
-
-              <div className="mt-6 grid gap-5 md:grid-cols-3">
-                <div className="rounded-3xl border border-dashed border-line bg-surface-muted p-6 text-center hover:border-brand">
-                  <p className="text-4xl font-bold text-brand">+</p>
-                  <h3 className="mt-3 font-bold">Adicionar vídeo</h3>
-                  <p className="mt-2 text-xs leading-5 text-ink-muted">
-                    MP4, link externo ou vídeo de treinamento.
-                  </p>
-                </div>
-
-                <div className="rounded-3xl border border-dashed border-line bg-surface-muted p-6 text-center hover:border-brand">
-                  <p className="text-4xl font-bold text-brand">+</p>
-                  <h3 className="mt-3 font-bold">Adicionar PDF</h3>
-                  <p className="mt-2 text-xs leading-5 text-ink-muted">
-                    Manuais, apostilas, catálogos e checklists.
-                  </p>
-                </div>
-
-                <div className="rounded-3xl border border-dashed border-line bg-surface-muted p-6 text-center hover:border-brand">
-                  <p className="text-4xl font-bold text-brand">+</p>
-                  <h3 className="mt-3 font-bold">Adicionar imagem</h3>
-                  <p className="mt-2 text-xs leading-5 text-ink-muted">
-                    Capa do curso, banners ou material visual.
-                  </p>
-                </div>
-              </div>
+            <div className="mt-6 rounded-3xl border border-line bg-surface p-6 shadow-sm">
+              <h2 className="text-2xl font-bold">Como montar o curso</h2>
+              <ol className="mt-5 grid gap-4 md:grid-cols-3">
+                {[
+                  ['1', 'Salve o curso', 'Preencha os dados ao lado e clique em "Salvar curso".'],
+                  ['2', 'Adicione as aulas', 'Na tela seguinte, cadastre aulas com vídeo (YouTube, Vimeo ou MP4), PDF, imagem ou texto.'],
+                  ['3', 'Crie a prova', 'Em Administração → Cursos → "Gerenciar prova", monte as perguntas e a nota mínima.'],
+                ].map(([n, t, d]) => (
+                  <li key={n} className="rounded-2xl border border-line bg-surface-muted p-5">
+                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-brand text-sm font-bold text-white">{n}</span>
+                    <p className="mt-3 font-bold text-ink">{t}</p>
+                    <p className="mt-1 text-sm leading-6 text-ink-muted">{d}</p>
+                  </li>
+                ))}
+              </ol>
             </div>
           </section>
 
@@ -298,8 +287,7 @@ export default function NovoCursoPage() {
                 Publicação
               </h2>
               <p className="mt-3 text-sm leading-6 text-ink-soft">
-                Agora o curso será salvo diretamente na tabela courses do
-                Supabase.
+                Depois de salvar, você vai direto para o cadastro das aulas deste curso.
               </p>
 
               <button
