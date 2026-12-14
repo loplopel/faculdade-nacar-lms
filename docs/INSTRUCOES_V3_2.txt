@@ -1,0 +1,38 @@
+FACULDADE NACAR LMS - V3.2 / V3.3
+
+O QUE MUDOU
+- Gestor ve e gerencia so os colaboradores da PROPRIA LOJA
+  (usuarios, matriculas, relatorios, avisos). Admin e instrutor veem todos.
+  Gestor sem loja cadastrada ve so a si mesmo -> cadastre a loja dos gestores.
+- Videos, PDFs e imagens ficaram privados: so abrem para quem esta logado,
+  por links temporarios (4 horas). Os links ja salvos continuam funcionando.
+- Lembrete de prazo por e-mail, todo dia as 9h (Brasilia), para cursos
+  obrigatorios que vencem em 7, 3 ou 1 dia, hoje ou venceram ontem.
+
+ORDEM
+1) git push  -> aguarde o deploy da Vercel
+2) Supabase > SQL Editor: rode supabase/v3.2_gestor_loja_arquivos_privados.sql
+3) Supabase > SQL Editor: rode supabase/v3.3_lembrete_prazo_email.sql
+4) Administracao > Usuarios: confira se cada GESTOR tem a loja certa
+
+E-MAIL DE PRAZO (Resend)
+1) Vercel > projeto > Integrations (Marketplace) > Resend > Install
+   (ou crie conta em resend.com e gere uma API key)
+2) Resend > Domains > Add domain: nacar.com.br
+   -> o Resend mostra registros DNS (SPF/DKIM). Eles precisam ser criados
+      no DNS do nacar.com.br, que fica na MANDIC (ns1/ns2/ns3.mandic.com.br).
+3) Vercel > Environment Variables (Production):
+   RESEND_API_KEY = chave do Resend (Secret)
+   EMAIL_FROM     = Faculdade Nacar <faculdade@nacar.com.br>  (Config)
+   CRON_SECRET    = texto aleatorio longo (Secret). Para gerar no PowerShell:
+                    [guid]::NewGuid().ToString('N') + [guid]::NewGuid().ToString('N')
+4) Redeploy. Em Vercel > Schedules aparece "lembrete-prazos" com "Run" para testar.
+
+DOMINIO faculdade.nacar.com.br
+1) Vercel > Settings > Domains > Add > faculdade.nacar.com.br
+2) Copie o registro que a Vercel pedir (normalmente CNAME)
+3) Peca para quem administra o DNS na Mandic criar o registro
+   (pode ser enviado junto com os registros do Resend)
+4) Quando a Vercel mostrar "Valid Configuration":
+   - Vercel: NEXT_PUBLIC_APP_URL = https://faculdade.nacar.com.br -> Redeploy
+   - Supabase > Authentication > URL Configuration > Site URL = https://faculdade.nacar.com.br

@@ -21,9 +21,11 @@ Rode no **SQL Editor** do Supabase, na ordem abaixo. Os itens 1 a 8 são das ver
 | 6 | `v1.8_organization_mobile.sql` | Versão anterior |
 | 7 | `v1.9_training_paths.sql` | Versão anterior |
 | 8 | `v2.0_security_rls.sql` | RLS por perfil |
-| 9 | **`v3.0_security_hardening.sql`** | **Rodar agora** — trava de perfis, prova corrigida no servidor, certificados |
-| 10 | **`v3.1_experiencia_relatorios.sql`** | **Rodar agora** — prazos, notificações, validação de certificado |
+| 9 | `v3.0_security_hardening.sql` | Trava de perfis, prova corrigida no servidor, certificados |
+| 10 | `v3.1_experiencia_relatorios.sql` | Prazos, notificações, validação de certificado |
+| 11 | **`v3.2_gestor_loja_arquivos_privados.sql`** | **Rodar agora** — gestor vê só a própria loja; vídeos e PDFs privados |
+| 12 | **`v3.3_lembrete_prazo_email.sql`** | **Rodar agora** — lembrete de prazo por e-mail |
 
 > `v2.0_rollback_dev_permissions.sql` **desliga a segurança**. Use só em emergência e rode o `v2.0` e o `v3.0` de novo logo depois.
 
-Se for montar um banco do zero, rode todos na ordem de 1 a 10.
+Se for montar um banco do zero, use o `00_setup_banco_novo.sql`.

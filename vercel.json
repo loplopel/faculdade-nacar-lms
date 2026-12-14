@@ -1,0 +1,11 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "schedules": {
+    "lembrete-prazos": {
+      "schedule": "0 9 * * *",
+      "timezone": "America/Sao_Paulo",
+      "path": "/api/cron/prazos",
+      "requestMethod": "GET"
+    }
+  }
+}

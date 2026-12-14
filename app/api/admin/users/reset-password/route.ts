@@ -34,7 +34,7 @@ export async function POST(request: NextRequest) {
 
     const { data: target, error: targetError } = await supabaseAdmin
       .from('profiles')
-      .select('id, role')
+      .select('id, role, store_id')
       .eq('id', userId)
       .maybeSingle();
 
@@ -50,7 +50,10 @@ export async function POST(request: NextRequest) {
     const targetRole: Role = allowedRoles.includes(target.role) ? target.role : 'funcionario';
 
     // Gestor não pode redefinir senha de admin/gestor (evita tomada de conta).
-    if (target.id !== requester.id && !canManageRole(requester.role, targetRole)) {
+    const otherStore =
+      requester.role === 'gestor' && (!requester.store_id || target.store_id !== requester.store_id);
+
+    if (target.id !== requester.id && (!canManageRole(requester.role, targetRole) || otherStore)) {
       return NextResponse.json(
         { error: 'Você não pode redefinir a senha deste usuário.' },
         { status: 403 }

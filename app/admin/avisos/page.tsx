@@ -36,6 +36,7 @@ export default function AdminNoticesPage() {
   const [body, setBody] = useState('');
   const [link, setLink] = useState('');
   const [target, setTarget] = useState('all');
+  const isAdmin = profile?.role === 'admin';
 
   async function load() {
     const [noticesResult, peopleResult] = await Promise.all([
@@ -70,6 +71,7 @@ export default function AdminNoticesPage() {
 
     const cleanLink = link.trim();
     if (!title.trim()) return setError('Informe o título do aviso.');
+    if (target === 'all' && !isAdmin) return setError('Gestor envia avisos para colaboradores da própria loja. Escolha um colaborador.');
     if (cleanLink && !/^\/[A-Za-z0-9/_?=&%.-]*$/.test(cleanLink)) {
       return setError('O link deve ser um endereço interno, começando com "/" (ex.: /cursos).');
     }
@@ -145,7 +147,7 @@ export default function AdminNoticesPage() {
               <label className="block">
                 <span className="mb-1 block text-sm font-semibold text-ink-soft">Para quem</span>
                 <select value={target} onChange={(e) => setTarget(e.target.value)} className={inputClass}>
-                  <option value="all">Todos os colaboradores</option>
+                  {isAdmin ? <option value="all">Todos os colaboradores</option> : <option value="all" disabled>Escolha um colaborador da sua loja</option>}
                   {people.map((person) => (
                     <option key={person.id} value={person.id}>
                       {person.full_name} — {person.email}

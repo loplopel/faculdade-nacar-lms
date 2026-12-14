@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { supabase } from '../../lib/supabaseClient';
 import { getCurrentUserId } from '../../lib/auth';
+import { signItems } from '../../lib/storageUrl';
 
 type CourseInfo = {
   title: string;
@@ -111,7 +112,7 @@ export default function BibliotecaPage() {
       return;
     }
 
-    setMaterials((data || []) as Material[]);
+    setMaterials(await signItems((data || []) as Material[], 'file_url'));
     setLoading(false);
   }
 

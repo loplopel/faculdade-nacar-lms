@@ -9,6 +9,7 @@ export const allowedRoles: Role[] = ['admin', 'gestor', 'instrutor', 'funcionari
 type RequesterProfile = {
   id: string;
   role: Role;
+  store_id: string | null;
   is_active: boolean | null;
   situation: string | null;
 };
@@ -55,7 +56,7 @@ export async function requireManager(request: NextRequest): Promise<RequesterPro
 
   const { data: profile, error: profileError } = await supabaseAdmin
     .from('profiles')
-    .select('id, role, is_active, situation')
+    .select('id, role, store_id, is_active, situation')
     .eq('id', user.id)
     .maybeSingle();
 

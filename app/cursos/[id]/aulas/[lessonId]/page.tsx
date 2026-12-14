@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useParams } from 'next/navigation';
 import { supabase } from '../../../../../lib/supabaseClient';
 import { getCurrentUserId } from '../../../../../lib/auth';
+import { signItems, toSignedUrl } from '../../../../../lib/storageUrl';
 
 type Course = {
   id: string;
@@ -249,8 +250,9 @@ export default function LessonDetailPage() {
 
       setCourse(currentCourse);
       setLessons(currentLessons);
-      setLesson(currentLesson);
-      setMaterials((materialsData || []) as Material[]);
+      // v3.2: arquivos privados abrem por link temporário
+      setLesson(currentLesson ? { ...currentLesson, content_url: await toSignedUrl(currentLesson.content_url) } : currentLesson);
+      setMaterials(await signItems((materialsData || []) as Material[], 'file_url'));
       setLoading(false);
     }
 

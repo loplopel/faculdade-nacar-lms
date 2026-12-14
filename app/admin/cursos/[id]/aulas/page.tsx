@@ -4,6 +4,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { useParams } from 'next/navigation';
 import { supabase } from '../../../../../lib/supabaseClient';
 import { getCurrentUserId } from '../../../../../lib/auth';
+import { useSignedUrl } from '../../../../../lib/storageUrl';
+import PrivateLink from '../../../../../components/PrivateLink';
 
 type Course = {
   id: string;
@@ -129,13 +131,15 @@ function sanitizeFileName(fileName: string) {
 
 function AdminContentPreview({
   contentType,
-  contentUrl,
+  contentUrl: rawContentUrl,
   textContent,
 }: {
   contentType: string;
   contentUrl: string;
   textContent: string;
 }) {
+  // v3.2: arquivo privado do Storage -> link temporário para a prévia
+  const contentUrl = useSignedUrl(rawContentUrl) || '';
   const youtubeId = contentUrl ? extractYouTubeId(contentUrl) : null;
 
   if (!contentUrl && !textContent) {
@@ -841,14 +845,12 @@ export default function AdminCourseLessonsPage() {
                   )}
 
                   {lesson.content_url && (
-                    <a
+                    <PrivateLink
                       href={lesson.content_url}
-                      target="_blank"
-                      rel="noreferrer"
                       className="mt-4 inline-flex text-sm font-bold text-brand hover:text-brand-strong"
                     >
                       Abrir conteúdo
-                    </a>
+                    </PrivateLink>
                   )}
 
                   <div className="mt-5 grid gap-3 sm:grid-cols-3">

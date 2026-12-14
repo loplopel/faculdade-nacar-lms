@@ -43,7 +43,17 @@ export async function POST(request: NextRequest) {
     const password = typeof body.password === 'string' ? body.password : '';
     const role: Role = allowedRoles.includes(body.role) ? body.role : 'funcionario';
     const situation: Situation = allowedSituations.includes(body.situation) ? body.situation : 'active';
-    const storeId = nullableText(body.storeId, 36);
+    // Gestor só cria colaboradores na própria loja (v3.2).
+    let storeId = nullableText(body.storeId, 36);
+    if (requester.role === 'gestor') {
+      if (!requester.store_id) {
+        return NextResponse.json(
+          { error: 'Seu perfil de gestor não tem loja cadastrada. Peça ao admin para definir sua loja.' },
+          { status: 403 }
+        );
+      }
+      storeId = requester.store_id;
+    }
 
     if (!canManageRole(requester.role, role)) {
       return NextResponse.json(
