@@ -427,13 +427,16 @@ export default function AdminCourseLessonsPage() {
 
     const savedLessonId = editingLessonId || saveResult.data?.id;
 
-    if (savedLessonId && payload.content_url) {
+    // Biblioteca: só entram arquivos de verdade (vídeo, PDF, imagem). Links e textos ficam só na aula.
+    if (savedLessonId) {
       await supabase
         .from('materials')
         .delete()
         .eq('lesson_id', savedLessonId)
         .eq('description', 'Conteúdo principal da aula');
+    }
 
+    if (savedLessonId && payload.content_url && ['video', 'pdf', 'image'].includes(contentType)) {
       await supabase.from('materials').insert({
         course_id: courseId,
         lesson_id: savedLessonId,

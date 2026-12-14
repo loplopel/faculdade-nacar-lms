@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import PeoplePicker from '../../../components/PeoplePicker';
 import { supabase } from '../../../lib/supabaseClient';
 import { getCurrentUserId } from '../../../lib/auth';
 
@@ -23,6 +24,7 @@ type ProfileInfo = {
   position: string | null;
   situation: string | null;
   is_active: boolean | null;
+  store_id?: string | null;
 };
 
 type CourseInfo = {
@@ -89,7 +91,8 @@ export default function AdminEnrollmentsPage() {
   const [profiles, setProfiles] = useState<ProfileInfo[]>([]);
   const [courses, setCourses] = useState<CourseInfo[]>([]);
   const [enrollments, setEnrollments] = useState<Enrollment[]>([]);
-  const [userId, setUserId] = useState('');
+  const [selectedUserIds, setSelectedUserIds] = useState<string[]>([]);
+  const [storeNames, setStoreNames] = useState<Record<string, string>>({});
   const [courseId, setCourseId] = useState('');
   const [status, setStatus] = useState<EnrollmentStatus>('not_started');
   const [dueDate, setDueDate] = useState('');
@@ -152,7 +155,7 @@ export default function AdminEnrollmentsPage() {
 
     const { data: profilesData, error: profilesError } = await supabase
       .from('profiles')
-      .select('id, full_name, email, role, position, situation, is_active')
+      .select('id, full_name, email, role, position, situation, is_active, store_id')
       .order('full_name', { ascending: true });
 
     if (profilesError) {
@@ -160,6 +163,10 @@ export default function AdminEnrollmentsPage() {
       setLoading(false);
       return;
     }
+
+    // Lojas (para filtrar na seleção). Se falhar, segue sem o filtro.
+    const { data: storesData } = await supabase.from('stores').select('id, name');
+    setStoreNames(Object.fromEntries(((storesData || []) as { id: string; name: string }[]).map((st) => [st.id, st.name])));
 
     const { data: coursesData, error: coursesError } = await supabase
       .from('courses')
@@ -217,43 +224,67 @@ export default function AdminEnrollmentsPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const pickerPeople = useMemo(
+    () =>
+      profiles.map((profile) => ({
+        id: profile.id,
+        full_name: profile.full_name,
+        email: profile.email,
+        position: profile.position,
+        store: profile.store_id ? storeNames[profile.store_id] || null : null,
+      })),
+    [profiles, storeNames],
+  );
+
+  const alreadyEnrolled = useMemo(
+    () => new Set(courseId ? enrollments.filter((item) => item.course_id === courseId).map((item) => item.user_id) : []),
+    [enrollments, courseId],
+  );
+
   async function handleSaveEnrollment() {
     setErrorMessage('');
     setSuccessMessage('');
 
-    if (!userId || !courseId) {
-      setErrorMessage('Selecione um usuário e um curso antes de salvar a matrícula.');
+    if (selectedUserIds.length === 0 || !courseId) {
+      setErrorMessage('Selecione pelo menos uma pessoa e um curso antes de matricular.');
       return;
     }
 
     setSaving(true);
 
-    const payload: Record<string, unknown> = {
-      user_id: userId,
-      course_id: courseId,
-      status,
-      progress: 0,
-      started_at: status === 'not_started' ? null : new Date().toISOString(),
-      completed_at: status === 'completed' || status === 'approved' ? new Date().toISOString() : null,
-    };
-
-    // Prazo (v3.1). Só envia quando preenchido, para funcionar antes do SQL v3.1.
-    if (dueDate) payload.due_date = dueDate;
-
-    const { error } = await supabase.from('enrollments').upsert(payload, {
-      onConflict: 'user_id,course_id',
+    const now = new Date().toISOString();
+    const rows = selectedUserIds.map((id) => {
+      const row: Record<string, unknown> = {
+        user_id: id,
+        course_id: courseId,
+        status,
+        progress: 0,
+        started_at: status === 'not_started' ? null : now,
+        completed_at: status === 'completed' || status === 'approved' ? now : null,
+      };
+      if (dueDate) row.due_date = dueDate;
+      return row;
     });
+
+    // ignoreDuplicates: quem já está matriculado não perde o progresso.
+    const { data, error } = await supabase
+      .from('enrollments')
+      .upsert(rows, { onConflict: 'user_id,course_id', ignoreDuplicates: true })
+      .select('id');
 
     setSaving(false);
 
     if (error) {
-      setErrorMessage(`Erro ao salvar matrícula: ${error.message}`);
+      setErrorMessage(`Erro ao salvar matrículas: ${error.message}`);
       return;
     }
 
-    setSuccessMessage('Matrícula salva com sucesso.');
-    setUserId('');
-    setCourseId('');
+    const created = data?.length ?? 0;
+    const skipped = rows.length - created;
+    setSuccessMessage(
+      `${created} matrícula(s) criada(s)` + (skipped > 0 ? ` · ${skipped} já estava(m) matriculado(s) e foi(ram) mantido(s).` : '.'),
+    );
+    setSelectedUserIds([]);
     setStatus('not_started');
     setDueDate('');
     await loadData();
@@ -351,25 +382,10 @@ export default function AdminEnrollmentsPage() {
             <section className="rounded-3xl border border-line bg-surface p-6 shadow-xl">
               <h2 className="text-2xl font-bold">Nova matrícula</h2>
               <p className="mt-2 text-sm text-ink-muted">
-                Libere um curso para um colaborador. Se a matrícula já existir, o status será atualizado.
+                Escolha o curso e marque as pessoas — dá para matricular a turma toda de uma vez. Quem já está matriculado não é alterado.
               </p>
 
               <div className="mt-6 space-y-4">
-                <label className="block">
-                  <span className="text-sm font-bold">Usuário</span>
-                  <select
-                    value={userId}
-                    onChange={(event) => setUserId(event.target.value)}
-                    className="mt-2 w-full rounded-2xl border border-line bg-surface-muted px-4 py-4 text-ink outline-none focus:border-brand focus:ring-2 focus:ring-brand/15"
-                  >
-                    <option value="">Selecione um usuário</option>
-                    {profiles.map((profile) => (
-                      <option key={profile.id} value={profile.id}>
-                        {profile.full_name} — {profile.email}
-                      </option>
-                    ))}
-                  </select>
-                </label>
 
                 <label className="block">
                   <span className="text-sm font-bold">Curso</span>
@@ -386,6 +402,17 @@ export default function AdminEnrollmentsPage() {
                     ))}
                   </select>
                 </label>
+
+                <div>
+                  <span className="text-sm font-bold">Pessoas</span>
+                  <p className="mb-2 text-xs text-ink-muted">Marque quantas quiser. Use a busca ou o filtro de loja e "Selecionar todos".</p>
+                  <PeoplePicker
+                    people={pickerPeople}
+                    selected={selectedUserIds}
+                    onChange={setSelectedUserIds}
+                    disabledIds={alreadyEnrolled}
+                  />
+                </div>
 
                 <label className="block">
                   <span className="text-sm font-bold">Status inicial</span>
@@ -420,7 +447,11 @@ export default function AdminEnrollmentsPage() {
                   onClick={handleSaveEnrollment}
                   className="w-full rounded-full bg-brand px-6 py-4 text-sm font-bold text-white shadow-sm hover:bg-brand-strong disabled:cursor-not-allowed disabled:opacity-60"
                 >
-                  {saving ? 'Salvando...' : 'Salvar matrícula'}
+                  {saving
+                    ? 'Matriculando...'
+                    : selectedUserIds.length > 1
+                      ? `Matricular ${selectedUserIds.length} pessoas`
+                      : 'Matricular'}
                 </button>
               </div>
 
