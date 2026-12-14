@@ -3,9 +3,8 @@
 import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { Loader2, Lock, PauseCircle } from 'lucide-react';
-import Sidebar from './Sidebar';
+import TopNav from './TopNav';
 import BrandLogo from './BrandLogo';
-import NotificationBell from './NotificationBell';
 import { canAccessAdmin, getCurrentProfile, isActiveProfile, type CurrentProfile } from '../lib/auth';
 
 type GuardState = 'loading' | 'allowed' | 'blocked' | 'inactive';
@@ -125,7 +124,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   if (guardState === 'blocked') return <BlockedScreen profile={profile} />;
 
   return (
-    <div className="min-h-screen lg:flex">
+    <div className="min-h-screen">
       <a
         href="#conteudo"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-brand focus:px-4 focus:py-2 focus:text-white"
@@ -133,14 +132,10 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         Pular para o conteúdo
       </a>
 
-      <Sidebar currentProfile={profile} />
+      <TopNav currentProfile={profile} />
 
-      <div className="min-h-screen min-w-0 flex-1">
-        <div className="sticky top-0 z-30 hidden items-center justify-end gap-3 border-b border-line bg-surface/90 px-8 py-3 backdrop-blur lg:flex">
-          <NotificationBell />
-        </div>
-
-        <div id="conteudo">{children}</div>
+      <div id="conteudo" className="min-w-0">
+        {children}
       </div>
     </div>
   );
