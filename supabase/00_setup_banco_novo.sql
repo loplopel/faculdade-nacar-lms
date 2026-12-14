@@ -1949,4 +1949,26 @@ grant execute on function public.verify_certificate(text) to anon, authenticated
 --    pois due_date não está na lista de campos que o aluno pode mudar).
 -- -----------------------------------------------------
 
+-- -----------------------------------------------------
+-- 5) Permissões da API (projetos Supabase novos não liberam sozinhos)
+-- -----------------------------------------------------
+grant usage on schema public to anon, authenticated;
+
+grant select, insert, update, delete on all tables in schema public to authenticated;
+grant usage, select on all sequences in schema public to authenticated;
+
+grant execute on function
+  public.current_user_role(),
+  public.current_user_is_active(),
+  public.is_admin(),
+  public.is_manager(),
+  public.is_content_manager(),
+  public.is_admin_area_user()
+to authenticated;
+
+grant execute on function public.get_exam_questions(uuid) to authenticated;
+grant execute on function public.submit_exam(uuid, jsonb) to authenticated;
+grant execute on function public.verify_certificate(text) to anon, authenticated;
+
+
 select 'v3.1 aplicada' as status;
