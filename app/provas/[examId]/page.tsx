@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { supabase } from "../../../lib/supabaseClient";
 import { getCurrentUserId } from "../../../lib/auth";
+import { friendlyError } from '../../../lib/errors';
 
 type CourseInfo = {
   title: string;
@@ -142,7 +143,7 @@ export default function ExamPage() {
         .eq("course_id", normalizedExam.course_id);
 
       if (courseLessonsError) {
-        setErrorMessage(`Erro ao validar aulas do curso: ${courseLessonsError.message}`);
+        setErrorMessage(`Erro ao validar aulas do curso: ${friendlyError(courseLessonsError.message)}`);
         setLoading(false);
         return;
       }
@@ -158,7 +159,7 @@ export default function ExamPage() {
           .in("lesson_id", lessonIds);
 
         if (completedLessonsError) {
-          setErrorMessage(`Erro ao validar progresso: ${completedLessonsError.message}`);
+          setErrorMessage(`Erro ao validar progresso: ${friendlyError(completedLessonsError.message)}`);
           setLoading(false);
           return;
         }
@@ -217,7 +218,7 @@ export default function ExamPage() {
         .order("finished_at", { ascending: false });
 
       if (attemptsError) {
-        setErrorMessage(`Erro ao buscar tentativas: ${attemptsError.message}`);
+        setErrorMessage(`Erro ao buscar tentativas: ${friendlyError(attemptsError.message)}`);
         setLoading(false);
         return;
       }

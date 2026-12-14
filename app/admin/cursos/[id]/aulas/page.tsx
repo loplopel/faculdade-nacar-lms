@@ -6,6 +6,7 @@ import { supabase } from '../../../../../lib/supabaseClient';
 import { getCurrentUserId } from '../../../../../lib/auth';
 import { useSignedUrl } from '../../../../../lib/storageUrl';
 import PrivateLink from '../../../../../components/PrivateLink';
+import { friendlyError } from '../../../../../lib/errors';
 
 type Course = {
   id: string;
@@ -35,7 +36,7 @@ const contentTypes: { value: ContentType; label: string; helper: string }[] = [
   {
     value: 'video',
     label: 'Vídeo',
-    helper: 'Use link público de MP4, Vimeo, YouTube não listado ou Supabase Storage.',
+    helper: 'Envie o arquivo abaixo ou cole um link do Vimeo, YouTube (não listado) ou MP4.',
   },
   {
     value: 'pdf',
@@ -293,7 +294,7 @@ export default function AdminCourseLessonsPage() {
       .order('created_at', { ascending: true });
 
     if (lessonsError) {
-      setErrorMessage(`Erro ao buscar aulas: ${lessonsError.message}`);
+      setErrorMessage(`Erro ao buscar aulas: ${friendlyError(lessonsError.message)}`);
       setLoading(false);
       return;
     }
@@ -374,7 +375,7 @@ export default function AdminCourseLessonsPage() {
 
     if (uploadError) {
       setUploading(false);
-      setErrorMessage(`Erro ao enviar arquivo: ${uploadError.message}`);
+      setErrorMessage(`Erro ao enviar arquivo: ${friendlyError(uploadError.message)}`);
       return;
     }
 
@@ -421,7 +422,7 @@ export default function AdminCourseLessonsPage() {
     setSaving(false);
 
     if (saveResult.error) {
-      setErrorMessage(`Erro ao salvar aula: ${saveResult.error.message}`);
+      setErrorMessage(`Erro ao salvar aula: ${friendlyError(saveResult.error.message)}`);
       return;
     }
 
@@ -468,7 +469,7 @@ export default function AdminCourseLessonsPage() {
     setDeletingLessonId(null);
 
     if (error) {
-      setErrorMessage(`Erro ao excluir aula: ${error.message}`);
+      setErrorMessage(`Erro ao excluir aula: ${friendlyError(error.message)}`);
       return;
     }
 
@@ -509,7 +510,7 @@ export default function AdminCourseLessonsPage() {
     const error = firstResult.error || secondResult.error;
 
     if (error) {
-      setErrorMessage(`Erro ao reordenar aulas: ${error.message}`);
+      setErrorMessage(`Erro ao reordenar aulas: ${friendlyError(error.message)}`);
       return;
     }
 
@@ -686,9 +687,9 @@ export default function AdminCourseLessonsPage() {
                 <div className="rounded-3xl border border-line bg-surface-muted p-5">
                   <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
                     <div>
-                      <p className="text-sm font-bold text-ink">Upload direto para o Supabase Storage</p>
+                      <p className="text-sm font-bold text-ink">Enviar arquivo</p>
                       <p className="mt-1 text-sm leading-6 text-ink-muted">
-                        Envie vídeo, PDF, imagem ou material. O link público será preenchido automaticamente.
+                        Envie vídeo, PDF ou imagem. O arquivo fica protegido e só abre para quem está logado.
                       </p>
                       <p className="mt-2 text-xs font-bold text-accent-ink">
                         Bucket: {getBucketByContentType(contentType)}

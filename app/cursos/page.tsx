@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { supabase } from '../../lib/supabaseClient';
 import { getCurrentUserId } from '../../lib/auth';
+import { friendlyError } from '../../lib/errors';
 
 type Role = 'admin' | 'gestor' | 'instrutor' | 'funcionario';
 
@@ -111,7 +112,7 @@ export default function CursosPage() {
         .eq('user_id', userId);
 
       if (enrollmentsError) {
-        setErrorMessage(`Erro ao buscar matrículas: ${enrollmentsError.message}. Rode o SQL da v1.5 no Supabase.`);
+        setErrorMessage(`Erro ao buscar matrículas: ${friendlyError(enrollmentsError.message)}`);
         setLoading(false);
         return;
       }

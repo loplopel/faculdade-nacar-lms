@@ -12,6 +12,9 @@ export type CurrentProfile = {
   store_id?: string | null;
   position_id?: string | null;
   group_id?: string | null;
+  is_master?: boolean | null;
+  must_change_password?: boolean | null;
+  last_seen_at?: string | null;
 };
 
 export async function getCurrentUserId() {
@@ -58,8 +61,9 @@ export function canManageContent(role?: string | null) {
   return ['admin', 'instrutor'].includes(normalizeRole(role));
 }
 
-export function canManageSecurity(role?: string | null) {
-  return normalizeRole(role) === 'admin';
+/** Administrador master: o único que vê a auditoria e mexe em administradores. */
+export function isMaster(profile?: Pick<CurrentProfile, 'is_master' | 'role'> | null) {
+  return profile?.is_master === true && normalizeRole(profile.role) === 'admin';
 }
 
 export async function getCurrentProfile(): Promise<CurrentProfile | null> {
@@ -71,7 +75,7 @@ export async function getCurrentProfile(): Promise<CurrentProfile | null> {
 
   const { data, error } = await supabase
     .from('profiles')
-    .select('id, full_name, email, role, is_active, situation, store_id, position_id, group_id')
+    .select('*')
     .eq('id', currentUserId)
     .maybeSingle();
 

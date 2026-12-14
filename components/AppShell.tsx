@@ -5,9 +5,28 @@ import { usePathname } from 'next/navigation';
 import { Loader2, Lock, PauseCircle } from 'lucide-react';
 import TopNav from './TopNav';
 import BrandLogo from './BrandLogo';
-import { canAccessAdmin, getCurrentProfile, isActiveProfile, type CurrentProfile } from '../lib/auth';
+import { canAccessAdmin, getCurrentProfile, isActiveProfile, isMaster, type CurrentProfile } from '../lib/auth';
+import { supabase } from '../lib/supabaseClient';
 
-type GuardState = 'loading' | 'allowed' | 'blocked' | 'inactive';
+type GuardState = 'loading' | 'allowed' | 'blocked' | 'inactive' | 'password';
+
+/** Áreas só do administrador master. */
+const MASTER_PREFIXES = ['/admin/seguranca'];
+
+/** Registra o acesso (último acesso + auditoria) uma vez por sessão do navegador. */
+function registerAccess(userId: string) {
+  const key = `nacar_access_${userId}`;
+  try {
+    if (sessionStorage.getItem(key)) return;
+    sessionStorage.setItem(key, '1');
+  } catch {
+    // navegador sem sessionStorage: registra mesmo assim
+  }
+  supabase.rpc('nacar_register_access').then(
+    () => undefined,
+    () => undefined,
+  );
+}
 
 /** Rotas abertas, sem login (ex.: validação pública de certificado). */
 const PUBLIC_PREFIXES = ['/login', '/validar'];
@@ -45,7 +64,7 @@ function BlockedScreen({ profile }: { profile: CurrentProfile | null }) {
       <Lock className="mx-auto text-red-600" size={28} aria-hidden="true" />
       <h1 className="mt-4 text-xl font-bold text-ink">Acesso restrito</h1>
       <p className="mt-3 text-sm leading-6 text-ink-soft">
-        Seu perfil (<strong>{profile?.role || 'não identificado'}</strong>) não tem acesso à área administrativa.
+        Seu perfil (<strong>{profile?.role || 'não identificado'}</strong>) não tem acesso a esta área.
       </p>
       <a href="/cursos" className="mt-6 inline-block rounded-xl bg-brand px-5 py-3 text-sm font-bold text-white hover:bg-brand-strong">
         Voltar para meus cursos
@@ -100,7 +119,23 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         return;
       }
 
+      registerAccess(currentProfile.id);
+
+      if (currentProfile.must_change_password) {
+        if (pathname !== '/trocar-senha') {
+          window.location.href = '/trocar-senha';
+          return;
+        }
+        setGuardState('password');
+        return;
+      }
+
       if (pathname.startsWith('/admin') && !canAccessAdmin(currentProfile.role)) {
+        setGuardState('blocked');
+        return;
+      }
+
+      if (MASTER_PREFIXES.some((prefix) => pathname.startsWith(prefix)) && !isMaster(currentProfile)) {
         setGuardState('blocked');
         return;
       }
@@ -122,6 +157,8 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   if (guardState === 'loading') return <LoadingScreen />;
   if (guardState === 'inactive') return <InactiveScreen />;
   if (guardState === 'blocked') return <BlockedScreen profile={profile} />;
+  // Troca de senha obrigatória: tela sozinha, sem menu.
+  if (guardState === 'password') return <>{children}</>;
 
   return (
     <div className="min-h-screen">

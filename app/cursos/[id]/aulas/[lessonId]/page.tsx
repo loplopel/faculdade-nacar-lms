@@ -5,6 +5,7 @@ import { useParams } from 'next/navigation';
 import { supabase } from '../../../../../lib/supabaseClient';
 import { getCurrentUserId } from '../../../../../lib/auth';
 import { signItems, toSignedUrl } from '../../../../../lib/storageUrl';
+import { friendlyError } from '../../../../../lib/errors';
 
 type Course = {
   id: string;
@@ -303,7 +304,7 @@ export default function LessonDetailPage() {
     setSavingProgress(false);
 
     if (error) {
-      setProgressMessage(`Erro ao salvar progresso: ${error.message}`);
+      setProgressMessage(`Erro ao salvar progresso: ${friendlyError(error.message)}`);
       return;
     }
 

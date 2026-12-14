@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import { supabase } from '../../../../../lib/supabaseClient';
+import { friendlyError } from '../../../../../lib/errors';
 
 type Course = {
   id: string;
@@ -47,7 +48,7 @@ export default function AdminCourseExamPage() {
       .single();
 
     if (courseError) {
-      setErrorMessage(`Erro ao buscar curso: ${courseError.message}`);
+      setErrorMessage(`Erro ao buscar curso: ${friendlyError(courseError.message)}`);
       setLoading(false);
       return;
     }
@@ -103,11 +104,11 @@ export default function AdminCourseExamPage() {
     setSaving(false);
 
     if (error) {
-      setErrorMessage(`Erro ao salvar prova: ${error.message}`);
+      setErrorMessage(`Erro ao salvar prova: ${friendlyError(error.message)}`);
       return;
     }
 
-    setSuccessMessage('Prova salva com sucesso no Supabase.');
+    setSuccessMessage('Prova salva com sucesso.');
     await loadData();
   }
 

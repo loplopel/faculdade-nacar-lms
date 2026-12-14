@@ -45,7 +45,7 @@ export default function AdminNoticesPage() {
     ]);
 
     if (noticesResult.error) {
-      setError('Não foi possível carregar os avisos. Confirme se o SQL v3.1 foi aplicado.');
+      setError('Não foi possível carregar os avisos. Tente novamente.');
     }
 
     setNotices((noticesResult.data || []) as Notice[]);

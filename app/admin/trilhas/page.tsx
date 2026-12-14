@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { supabase } from '../../../lib/supabaseClient';
 import { getCurrentUserId } from '../../../lib/auth';
+import { friendlyError } from '../../../lib/errors';
 
 type Role = 'admin' | 'gestor' | 'instrutor' | 'funcionario';
 type AudienceType = 'all' | 'role' | 'store' | 'position' | 'group';
@@ -343,7 +344,7 @@ export default function AdminTrainingPathsPage() {
       enrollmentsResult.error;
 
     if (firstError) {
-      setErrorMessage(`Erro ao carregar trilhas: ${firstError.message}. Rode o SQL da v1.9 no Supabase.`);
+      setErrorMessage(`Erro ao carregar trilhas: ${friendlyError(firstError.message)}`);
       setLoading(false);
       return;
     }
@@ -446,7 +447,7 @@ export default function AdminTrainingPathsPage() {
     setSaving(false);
 
     if (error) {
-      setErrorMessage(`Erro ao salvar trilha: ${error.message}`);
+      setErrorMessage(`Erro ao salvar trilha: ${friendlyError(error.message)}`);
       return;
     }
 
@@ -462,7 +463,7 @@ export default function AdminTrainingPathsPage() {
       .eq('id', path.id);
 
     if (error) {
-      setErrorMessage(`Erro ao alterar trilha: ${error.message}`);
+      setErrorMessage(`Erro ao alterar trilha: ${friendlyError(error.message)}`);
       return;
     }
 
@@ -493,7 +494,7 @@ export default function AdminTrainingPathsPage() {
     );
 
     if (error) {
-      setErrorMessage(`Erro ao vincular curso: ${error.message}`);
+      setErrorMessage(`Erro ao vincular curso: ${friendlyError(error.message)}`);
       return;
     }
 
@@ -514,7 +515,7 @@ export default function AdminTrainingPathsPage() {
       .eq('id', pathCourse.id);
 
     if (error) {
-      setErrorMessage(`Erro ao remover curso: ${error.message}`);
+      setErrorMessage(`Erro ao remover curso: ${friendlyError(error.message)}`);
       return;
     }
 
@@ -566,7 +567,7 @@ export default function AdminTrainingPathsPage() {
     setApplying(false);
 
     if (error) {
-      setErrorMessage(`Erro ao aplicar trilha: ${error.message}`);
+      setErrorMessage(`Erro ao aplicar trilha: ${friendlyError(error.message)}`);
       return;
     }
 

@@ -2,13 +2,13 @@ import { NextRequest, NextResponse } from 'next/server';
 import { supabaseAdmin } from '../../../../../lib/supabaseAdmin';
 import {
   AuthError,
-  allowedRoles,
-  canManageRole,
+  audit,
+  canActOnTarget,
+  getTargetProfile,
   isUuid,
   rateLimit,
   requireManager,
   validatePassword,
-  type Role,
 } from '../../../../../lib/serverAuth';
 
 export async function POST(request: NextRequest) {
@@ -32,28 +32,13 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: passwordError }, { status: 400 });
     }
 
-    const { data: target, error: targetError } = await supabaseAdmin
-      .from('profiles')
-      .select('id, role, store_id')
-      .eq('id', userId)
-      .maybeSingle();
+    const target = await getTargetProfile(userId);
 
-    if (targetError) {
-      console.error('[api/admin/reset-password] perfil alvo', targetError.message);
-      return NextResponse.json({ error: 'Não foi possível validar o usuário.' }, { status: 500 });
-    }
-
-    if (!target) {
+    if (!target || (target.is_master && target.id !== requester.id)) {
       return NextResponse.json({ error: 'Usuário não encontrado.' }, { status: 404 });
     }
 
-    const targetRole: Role = allowedRoles.includes(target.role) ? target.role : 'funcionario';
-
-    // Gestor não pode redefinir senha de admin/gestor (evita tomada de conta).
-    const otherStore =
-      requester.role === 'gestor' && (!requester.store_id || target.store_id !== requester.store_id);
-
-    if (target.id !== requester.id && (!canManageRole(requester.role, targetRole) || otherStore)) {
+    if (!canActOnTarget(requester, target)) {
       return NextResponse.json(
         { error: 'Você não pode redefinir a senha deste usuário.' },
         { status: 403 }
@@ -66,6 +51,13 @@ export async function POST(request: NextRequest) {
       console.error('[api/admin/reset-password] update', error.message);
       return NextResponse.json({ error: 'Não foi possível redefinir a senha.' }, { status: 400 });
     }
+
+    // Senha definida por outra pessoa: o usuário troca no próximo acesso.
+    if (target.id !== requester.id) {
+      await supabaseAdmin.from('profiles').update({ must_change_password: true }).eq('id', target.id);
+    }
+
+    await audit(requester, 'senha.redefinida', { id: target.id, name: target.full_name || target.email });
 
     return NextResponse.json({ ok: true, message: 'Senha redefinida com sucesso.' });
   } catch (error) {

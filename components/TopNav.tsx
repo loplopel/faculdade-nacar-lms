@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import {
   Award,
+  KeyRound,
   BookOpen,
   ClipboardCheck,
   LayoutDashboard,
@@ -80,6 +81,14 @@ export default function TopNav({ currentProfile }: { currentProfile?: CurrentPro
             <span className="text-xs text-ink-muted">{getRoleLabel(currentProfile?.role)}</span>
           </span>
           <NotificationBell />
+          <a
+            href="/trocar-senha"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-line text-ink-muted transition hover:border-brand hover:text-brand"
+            aria-label="Trocar minha senha"
+            title="Trocar minha senha"
+          >
+            <KeyRound size={17} aria-hidden="true" />
+          </a>
           <button
             type="button"
             onClick={handleLogout}

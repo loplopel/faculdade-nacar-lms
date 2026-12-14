@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '../../lib/supabaseClient';
 import { getCurrentUserId } from '../../lib/auth';
+import { friendlyError } from '../../lib/errors';
 
 type CourseInfo = {
   title: string;
@@ -92,7 +93,7 @@ export default function CertificadosPage() {
         .order('issued_at', { ascending: false });
 
       if (error) {
-        setErrorMessage(`Erro ao buscar certificados: ${error.message}`);
+        setErrorMessage(`Erro ao buscar certificados: ${friendlyError(error.message)}`);
         setLoading(false);
         return;
       }

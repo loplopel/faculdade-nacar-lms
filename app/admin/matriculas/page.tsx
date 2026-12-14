@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import PeoplePicker from '../../../components/PeoplePicker';
 import { supabase } from '../../../lib/supabaseClient';
 import { getCurrentUserId } from '../../../lib/auth';
+import { friendlyError } from '../../../lib/errors';
 
 type Role = 'admin' | 'gestor' | 'instrutor' | 'funcionario';
 type EnrollmentStatus = 'not_started' | 'in_progress' | 'completed' | 'approved' | 'failed';
@@ -159,7 +160,7 @@ export default function AdminEnrollmentsPage() {
       .order('full_name', { ascending: true });
 
     if (profilesError) {
-      setErrorMessage(`Erro ao buscar usuários: ${profilesError.message}`);
+      setErrorMessage(`Erro ao buscar usuários: ${friendlyError(profilesError.message)}`);
       setLoading(false);
       return;
     }
@@ -174,7 +175,7 @@ export default function AdminEnrollmentsPage() {
       .order('title', { ascending: true });
 
     if (coursesError) {
-      setErrorMessage(`Erro ao buscar cursos: ${coursesError.message}`);
+      setErrorMessage(`Erro ao buscar cursos: ${friendlyError(coursesError.message)}`);
       setLoading(false);
       return;
     }
@@ -204,7 +205,7 @@ export default function AdminEnrollmentsPage() {
       .order('created_at', { ascending: false });
 
     if (enrollmentsError) {
-      setErrorMessage(`Erro ao buscar matrículas: ${enrollmentsError.message}. Rode o SQL da v1.5 no Supabase.`);
+      setErrorMessage(`Erro ao buscar matrículas: ${friendlyError(enrollmentsError.message)}`);
       setLoading(false);
       return;
     }
@@ -275,7 +276,7 @@ export default function AdminEnrollmentsPage() {
     setSaving(false);
 
     if (error) {
-      setErrorMessage(`Erro ao salvar matrículas: ${error.message}`);
+      setErrorMessage(`Erro ao salvar matrículas: ${friendlyError(error.message)}`);
       return;
     }
 
@@ -304,7 +305,7 @@ export default function AdminEnrollmentsPage() {
       .eq('id', enrollment.id);
 
     if (error) {
-      setErrorMessage(`Erro ao atualizar status: ${error.message}`);
+      setErrorMessage(`Erro ao atualizar status: ${friendlyError(error.message)}`);
       return;
     }
 
@@ -325,7 +326,7 @@ export default function AdminEnrollmentsPage() {
     const { error } = await supabase.from('enrollments').delete().eq('id', enrollment.id);
 
     if (error) {
-      setErrorMessage(`Erro ao remover matrícula: ${error.message}`);
+      setErrorMessage(`Erro ao remover matrícula: ${friendlyError(error.message)}`);
       return;
     }
 

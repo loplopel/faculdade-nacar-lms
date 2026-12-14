@@ -41,7 +41,7 @@ export default function CategoriasPage() {
       <div className="mx-auto max-w-7xl">
         <section className="mb-8 rounded-[2rem] border border-line bg-surface p-8 shadow-sm">
           <p className="text-sm uppercase tracking-[0.35em] text-brand">
-            Supabase conectado
+            Conteúdo
           </p>
 
           <h1 className="mt-4 text-4xl font-bold md:text-5xl">
@@ -49,8 +49,7 @@ export default function CategoriasPage() {
           </h1>
 
           <p className="mt-3 max-w-3xl text-ink-soft">
-            Esta tela busca as categorias diretamente do banco Supabase da
-            Faculdade Nacar.
+            Temas usados para organizar os cursos da Faculdade Nacar.
           </p>
         </section>
 
@@ -62,18 +61,17 @@ export default function CategoriasPage() {
 
         {errorMessage && (
           <div className="rounded-3xl border border-red-200 bg-red-50 p-6 text-red-700">
-            Erro ao conectar no Supabase: {errorMessage}
+            Não foi possível carregar as categorias. Tente novamente.
           </div>
         )}
 
         {!loading && !errorMessage && categories.length === 0 && (
           <div className="rounded-3xl border border-accent/40 bg-accent-soft p-6">
             <p className="text-lg font-bold text-accent-ink">
-              Conexão feita, mas nenhuma categoria foi encontrada.
+              Nenhuma categoria cadastrada ainda.
             </p>
             <p className="mt-2 text-sm text-ink-soft">
-              Verifique se a tabela course_categories tem registros no
-              Supabase.
+              As categorias aparecem aqui assim que forem cadastradas.
             </p>
           </div>
         )}
@@ -81,7 +79,7 @@ export default function CategoriasPage() {
         {!loading && !errorMessage && categories.length > 0 && (
           <>
             <div className="mb-5 rounded-2xl border border-line bg-surface-muted p-4 text-sm text-ink-soft">
-              Total encontrado no Supabase:{' '}
+              Total de categorias:{' '}
               <strong className="text-brand">{categories.length}</strong>
             </div>
 

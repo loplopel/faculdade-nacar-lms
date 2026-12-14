@@ -429,7 +429,7 @@ export default function ExecutiveReportsPage() {
             <StatTile label="Colaboradores" value={kpis.people} hint={`${kpis.activePeople} ativos no total`} icon={Users} />
             <StatTile label="Matrículas" value={kpis.enrollments} hint={`${kpis.approved} aprovadas`} icon={GraduationCap} />
             <StatTile label="Taxa de conclusão" value={`${kpis.completion}%`} icon={CheckCircle2} tone="green" />
-            <StatTile label="Atrasados" value={hasDueDates ? kpis.overdue : '—'} hint={hasDueDates ? 'Prazo vencido e não aprovado' : 'Rode o SQL v3.1'} icon={AlertTriangle} tone={kpis.overdue ? 'red' : 'neutral'} />
+            <StatTile label="Atrasados" value={hasDueDates ? kpis.overdue : '—'} hint={hasDueDates ? 'Prazo vencido e não aprovado' : 'Sem prazos definidos'} icon={AlertTriangle} tone={kpis.overdue ? 'red' : 'neutral'} />
             <StatTile label="Média das notas" value={kpis.avgScore === null ? '—' : `${kpis.avgScore}%`} hint={`${kpis.certificates} certificados`} icon={Target} tone="accent" />
           </div>
 
@@ -547,7 +547,7 @@ export default function ExecutiveReportsPage() {
                 </span>
               </CardTitle>
               {!hasDueDates ? (
-                <EmptyState title="Prazos ainda não ativados" description="Rode supabase/v3.1_experiencia_relatorios.sql para habilitar prazos." />
+                <EmptyState title="Sem prazos definidos" description="Defina um prazo nas matrículas ou trilhas para acompanhar atrasos aqui." />
               ) : overdueRows.length === 0 ? (
                 <EmptyState title="Nenhum atraso" description="Todos os prazos estão em dia." />
               ) : (

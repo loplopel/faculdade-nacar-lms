@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { supabase } from '../../../lib/supabaseClient';
 import { getCurrentUserId } from '../../../lib/auth';
+import { friendlyError } from '../../../lib/errors';
 
 type Store = {
   id: string;
@@ -92,7 +93,7 @@ export default function AdminStoresPage() {
       .order('name', { ascending: true });
 
     if (error) {
-      setErrorMessage(`Erro ao buscar lojas: ${error.message}. Rode o SQL da v1.8 no Supabase.`);
+      setErrorMessage(`Erro ao buscar lojas: ${friendlyError(error.message)}`);
       setLoading(false);
       return;
     }
@@ -145,7 +146,7 @@ export default function AdminStoresPage() {
     setSaving(false);
 
     if (error) {
-      setErrorMessage(`Erro ao salvar loja: ${error.message}`);
+      setErrorMessage(`Erro ao salvar loja: ${friendlyError(error.message)}`);
       return;
     }
 
@@ -164,7 +165,7 @@ export default function AdminStoresPage() {
       .eq('id', store.id);
 
     if (error) {
-      setErrorMessage(`Erro ao alterar loja: ${error.message}`);
+      setErrorMessage(`Erro ao alterar loja: ${friendlyError(error.message)}`);
       return;
     }
 

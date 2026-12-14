@@ -23,8 +23,9 @@ Rode no **SQL Editor** do Supabase, na ordem abaixo. Os itens 1 a 8 são das ver
 | 8 | `v2.0_security_rls.sql` | RLS por perfil |
 | 9 | `v3.0_security_hardening.sql` | Trava de perfis, prova corrigida no servidor, certificados |
 | 10 | `v3.1_experiencia_relatorios.sql` | Prazos, notificações, validação de certificado |
-| 11 | **`v3.2_gestor_loja_arquivos_privados.sql`** | **Rodar agora** — gestor vê só a própria loja; vídeos e PDFs privados |
-| 12 | **`v3.3_lembrete_prazo_email.sql`** | **Rodar agora** — lembrete de prazo por e-mail |
+| 11 | `v3.2_gestor_loja_arquivos_privados.sql` | Gestor vê só a própria loja; vídeos e PDFs privados |
+| 12 | `v3.3_lembrete_prazo_email.sql` | Lembrete de prazo por e-mail |
+| 13 | **`v3.4_master_auditoria.sql`** | **Rodar agora** — admin master protegido, auditoria, último acesso e troca de senha obrigatória |
 
 > `v2.0_rollback_dev_permissions.sql` **desliga a segurança**. Use só em emergência e rode o `v2.0` e o `v3.0` de novo logo depois.
 

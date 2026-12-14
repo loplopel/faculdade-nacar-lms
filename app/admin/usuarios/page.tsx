@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { supabase } from '../../../lib/supabaseClient';
 import { getCurrentUserId } from '../../../lib/auth';
+import { friendlyError } from '../../../lib/errors';
 
 type Role = 'admin' | 'gestor' | 'instrutor' | 'funcionario';
 type Situation = 'active' | 'inactive' | 'blocked';
@@ -32,6 +33,8 @@ type Profile = {
   situation: Situation | null;
   is_active: boolean | null;
   created_at: string | null;
+  last_seen_at?: string | null;
+  must_change_password?: boolean | null;
   stores: ProfileStore | ProfileStore[] | null;
 };
 
@@ -41,6 +44,7 @@ type CurrentProfile = {
   email: string;
   role: Role;
   is_active: boolean | null;
+  is_master?: boolean | null;
 };
 
 const emptyForm = {
@@ -184,15 +188,12 @@ export default function AdminUsersPage() {
 
     const { data: profileData, error: profileError } = await supabase
       .from('profiles')
-      .select('id, full_name, email, role, is_active')
+      .select('*')
       .eq('id', userId)
       .single();
 
     if (profileError || !profileData) {
-      setErrorMessage(
-        profileError?.message ||
-          'Seu usuário não tem perfil cadastrado na tabela profiles. Cadastre o perfil antes de acessar esta área.'
-      );
+      setErrorMessage('Não foi possível carregar seu perfil. Saia e entre novamente.');
       setLoading(false);
       return;
     }
@@ -212,7 +213,7 @@ export default function AdminUsersPage() {
       .order('name', { ascending: true });
 
     if (storesError) {
-      setErrorMessage(`Erro ao buscar lojas: ${storesError.message}`);
+      setErrorMessage(`Erro ao buscar lojas: ${friendlyError(storesError.message)}`);
       setLoading(false);
       return;
     }
@@ -234,6 +235,8 @@ export default function AdminUsersPage() {
         situation,
         is_active,
         created_at,
+        last_seen_at,
+        must_change_password,
         stores (
           name,
           code
@@ -243,7 +246,7 @@ export default function AdminUsersPage() {
       .order('full_name', { ascending: true });
 
     if (profilesError) {
-      setErrorMessage(`Erro ao buscar usuários: ${profilesError.message}.`);
+      setErrorMessage(`Erro ao buscar usuários: ${friendlyError(profilesError.message)}.`);
       setLoading(false);
       return;
     }
@@ -389,7 +392,8 @@ export default function AdminUsersPage() {
         setSuccessMessage('Usuário atualizado com sucesso.');
       } else {
         const result = await handleCreateUser();
-        setSuccessMessage(`Usuário criado com sucesso. UID: ${result.userId}`);
+        void result;
+        setSuccessMessage('Usuário criado. Passe o e-mail e a senha inicial para a pessoa: no primeiro acesso ela cria a própria senha.');
       }
 
       resetForm();
@@ -437,7 +441,7 @@ export default function AdminUsersPage() {
         throw new Error(result.error || 'Erro ao redefinir senha.');
       }
 
-      setSuccessMessage(`Senha de ${profile.full_name} redefinida com sucesso.`);
+      setSuccessMessage(`Senha de ${profile.full_name} redefinida. No próximo acesso a pessoa vai criar uma senha nova.`);
     } catch (error) {
       setErrorMessage(`Erro ao redefinir senha: ${error instanceof Error ? error.message : 'Erro inesperado.'}`);
     }
@@ -460,7 +464,7 @@ export default function AdminUsersPage() {
       .eq('id', profile.id);
 
     if (error) {
-      setErrorMessage(`Erro ao alterar situação: ${error.message}`);
+      setErrorMessage(`Erro ao alterar situação: ${friendlyError(error.message)}`);
       return;
     }
 
@@ -470,12 +474,12 @@ export default function AdminUsersPage() {
 
   async function handleDeleteProfile(profile: Profile) {
     if (profile.id === currentProfile?.id) {
-      setErrorMessage('Você não pode excluir seu próprio perfil por esta tela.');
+      setErrorMessage('Você não pode excluir o próprio usuário.');
       return;
     }
 
     const confirmed = window.confirm(
-      `Tem certeza que deseja excluir o perfil de ${profile.full_name}? Isso não exclui o login de acesso, apenas o cadastro interno do LMS.`
+      `Excluir ${profile.full_name} de vez?\n\nO login, as matrículas, notas e certificados dessa pessoa serão apagados e não dá para desfazer.\n\nSe a pessoa só saiu da empresa, prefira "Inativar": o acesso é bloqueado e o histórico fica guardado.`
     );
 
     if (!confirmed) return;
@@ -483,14 +487,24 @@ export default function AdminUsersPage() {
     setSuccessMessage('');
     setErrorMessage('');
 
-    const { error } = await supabase.from('profiles').delete().eq('id', profile.id);
-
-    if (error) {
-      setErrorMessage(`Erro ao excluir perfil: ${error.message}`);
+    try {
+      const accessToken = await getAccessToken();
+      const response = await fetch('/api/admin/users', {
+        method: 'DELETE',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${accessToken}`,
+        },
+        body: JSON.stringify({ userId: profile.id }),
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || 'Não foi possível excluir.');
+    } catch (error) {
+      setErrorMessage(error instanceof Error ? error.message : 'Não foi possível excluir.');
       return;
     }
 
-    setSuccessMessage('Perfil excluído com sucesso.');
+    setSuccessMessage(`${profile.full_name} foi excluído.`);
     await loadData();
   }
 
@@ -505,9 +519,10 @@ export default function AdminUsersPage() {
   }
 
   const canManage = isAdminOrManager(currentProfile);
+  const viewerIsMaster = currentProfile?.role === 'admin' && currentProfile?.is_master === true;
   const assignableRoleOptions =
     currentProfile?.role === 'admin'
-      ? roleOptions
+      ? roleOptions.filter((option) => option.value !== 'admin' || viewerIsMaster || role === 'admin')
       : roleOptions.filter((option) => option.value === 'funcionario' || option.value === 'instrutor');
 
   return (
@@ -528,10 +543,6 @@ export default function AdminUsersPage() {
               </p>
             </div>
 
-            <div className="rounded-3xl border border-green-200 bg-green-50 p-5 text-sm leading-6 text-green-800 lg:max-w-md">
-              <strong className="text-ink">Novo na v2.2:</strong> o usuário agora é criado diretamente por esta tela,
-              sem precisar acessar o Supabase. Use uma senha inicial e oriente o colaborador a entrar no LMS.
-            </div>
           </div>
         </section>
 
@@ -810,6 +821,8 @@ export default function AdminUsersPage() {
                 <div className="space-y-4">
                   {filteredProfiles.map((profile) => {
                     const store = getStore(profile);
+                    const isSelf = profile.id === currentProfile?.id;
+                    const locked = profile.role === 'admin' && !viewerIsMaster && !isSelf;
                     const profileSituation = profile.situation || (profile.is_active ? 'active' : 'inactive');
 
                     return (
@@ -838,40 +851,40 @@ export default function AdminUsersPage() {
                             </div>
 
                             <p className="mt-2 text-sm text-ink-muted">{profile.email}</p>
-                            <p className="mt-2 break-all text-sm text-ink-muted">UID: {profile.id}</p>
+                            {(() => {
+                              const info = [
+                                ['Cargo', profile.position],
+                                ['Loja', store?.name],
+                                ['Região', profile.region],
+                                ['Vendedor', profile.seller_name],
+                                ['Telefone', profile.phone],
+                                ['WhatsApp', profile.whatsapp],
+                              ].filter(([, value]) => value);
+                              return info.length > 0 ? (
+                                <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm text-ink-soft">
+                                  {info.map(([label, value]) => (
+                                    <span key={label as string}>
+                                      <strong className="text-ink">{label}:</strong> {value}
+                                    </span>
+                                  ))}
+                                </div>
+                              ) : null;
+                            })()}
 
-                            <div className="mt-4 grid gap-3 text-sm text-ink-soft md:grid-cols-2">
-                              <p>
-                                <strong className="text-ink">Cargo:</strong>{' '}
-                                {profile.position || 'Não informado'}
-                              </p>
-                              <p>
-                                <strong className="text-ink">Loja:</strong>{' '}
-                                {store?.name || 'Sem loja'}
-                              </p>
-                              <p>
-                                <strong className="text-ink">Região:</strong>{' '}
-                                {profile.region || 'Não informada'}
-                              </p>
-                              <p>
-                                <strong className="text-ink">Vendedor:</strong>{' '}
-                                {profile.seller_name || 'Não informado'}
-                              </p>
-                              <p>
-                                <strong className="text-ink">Telefone:</strong>{' '}
-                                {profile.phone || 'Não informado'}
-                              </p>
-                              <p>
-                                <strong className="text-ink">WhatsApp:</strong>{' '}
-                                {profile.whatsapp || 'Não informado'}
-                              </p>
-                            </div>
-
-                            <p className="mt-4 text-xs text-ink-muted">
-                              Criado em {formatDate(profile.created_at)}
+                            <p className="mt-3 text-xs text-ink-muted">
+                              {profile.last_seen_at
+                                ? `Último acesso em ${new Date(profile.last_seen_at).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })}`
+                                : 'Ainda não acessou'}
+                              {profile.must_change_password ? ' · aguardando criar a própria senha' : ''}
+                              {' · '}cadastrado em {formatDate(profile.created_at)}
                             </p>
                           </div>
 
+                          {locked ? (
+                            <span className="self-start rounded-full bg-surface px-3 py-1.5 text-xs font-semibold text-ink-muted">
+                              Administrador · só o master altera
+                            </span>
+                          ) : (
                           <div className="flex flex-wrap gap-2 xl:justify-end">
                             <button
                               type="button"
@@ -889,6 +902,7 @@ export default function AdminUsersPage() {
                               Redefinir senha
                             </button>
 
+                            {!isSelf && (
                             <button
                               type="button"
                               onClick={() => handleToggleActive(profile)}
@@ -896,15 +910,19 @@ export default function AdminUsersPage() {
                             >
                               {profile.is_active ? 'Inativar' : 'Ativar'}
                             </button>
+                            )}
 
+                            {!isSelf && currentProfile?.role === 'admin' && (
                             <button
                               type="button"
                               onClick={() => handleDeleteProfile(profile)}
                               className="rounded-full border border-red-200 bg-red-50 px-4 py-2 text-xs font-bold text-red-700 hover:bg-red-100"
                             >
-                              Excluir perfil
+                              Excluir
                             </button>
+                            )}
                           </div>
+                          )}
                         </div>
                       </article>
                     );

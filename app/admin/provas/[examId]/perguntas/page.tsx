@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import { supabase } from '../../../../../lib/supabaseClient';
+import { friendlyError } from '../../../../../lib/errors';
 
 type Exam = {
   id: string;
@@ -73,7 +74,7 @@ export default function AdminExamQuestionsPage() {
       .single();
 
     if (examError) {
-      setErrorMessage(`Erro ao buscar prova: ${examError.message}`);
+      setErrorMessage(`Erro ao buscar prova: ${friendlyError(examError.message)}`);
       setLoading(false);
       return;
     }
@@ -97,7 +98,7 @@ export default function AdminExamQuestionsPage() {
       .order('order_index', { ascending: true });
 
     if (questionsError) {
-      setErrorMessage(`Erro ao buscar perguntas: ${questionsError.message}`);
+      setErrorMessage(`Erro ao buscar perguntas: ${friendlyError(questionsError.message)}`);
       setLoading(false);
       return;
     }
@@ -180,7 +181,7 @@ export default function AdminExamQuestionsPage() {
     setSaving(false);
 
     if (optionsError) {
-      setErrorMessage(`Erro ao salvar alternativas: ${optionsError.message}`);
+      setErrorMessage(`Erro ao salvar alternativas: ${friendlyError(optionsError.message)}`);
       return;
     }
 

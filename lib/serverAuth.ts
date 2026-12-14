@@ -6,12 +6,24 @@ export type Role = 'admin' | 'gestor' | 'instrutor' | 'funcionario';
 
 export const allowedRoles: Role[] = ['admin', 'gestor', 'instrutor', 'funcionario'];
 
-type RequesterProfile = {
+export type RequesterProfile = {
   id: string;
   role: Role;
   store_id: string | null;
   is_active: boolean | null;
   situation: string | null;
+  full_name: string | null;
+  email: string | null;
+  is_master: boolean;
+};
+
+export type TargetProfile = {
+  id: string;
+  role: Role;
+  store_id: string | null;
+  is_master: boolean;
+  full_name: string | null;
+  email: string | null;
 };
 
 export class AuthError extends Error {
@@ -56,7 +68,7 @@ export async function requireManager(request: NextRequest): Promise<RequesterPro
 
   const { data: profile, error: profileError } = await supabaseAdmin
     .from('profiles')
-    .select('id, role, store_id, is_active, situation')
+    .select('*')
     .eq('id', user.id)
     .maybeSingle();
 
@@ -69,7 +81,16 @@ export async function requireManager(request: NextRequest): Promise<RequesterPro
     throw new AuthError('Seu perfil não foi encontrado. Fale com um administrador.', 403);
   }
 
-  const requester: RequesterProfile = { ...profile, role: normalizeRole(profile.role) };
+  const requester: RequesterProfile = {
+    id: profile.id,
+    role: normalizeRole(profile.role),
+    store_id: profile.store_id ?? null,
+    is_active: profile.is_active ?? null,
+    situation: profile.situation ?? null,
+    full_name: profile.full_name ?? null,
+    email: profile.email ?? null,
+    is_master: profile.is_master === true,
+  };
 
   if (!isActiveProfile(requester) || !['admin', 'gestor'].includes(requester.role)) {
     throw new AuthError('Você não tem permissão para esta ação.', 403);
@@ -83,6 +104,65 @@ export function canManageRole(requesterRole: Role, targetRole: Role) {
   if (requesterRole === 'admin') return true;
   if (requesterRole === 'gestor') return targetRole === 'funcionario' || targetRole === 'instrutor';
   return false;
+}
+
+/** Lê o perfil alvo de uma ação (sempre pelo ID). */
+export async function getTargetProfile(userId: string): Promise<TargetProfile | null> {
+  const { data, error } = await supabaseAdmin.from('profiles').select('*').eq('id', userId).maybeSingle();
+  if (error) {
+    console.error('[serverAuth] erro ao ler perfil alvo', error.message);
+    throw new AuthError('Não foi possível validar o usuário.', 500);
+  }
+  if (!data) return null;
+  return {
+    id: data.id,
+    role: normalizeRole(data.role),
+    store_id: data.store_id ?? null,
+    is_master: data.is_master === true,
+    full_name: data.full_name ?? null,
+    email: data.email ?? null,
+  };
+}
+
+/**
+ * Pode o solicitante agir sobre o perfil alvo (senha, exclusão)?
+ * - master: só ele mesmo mexe nele;
+ * - administradores: só o master (ou o próprio);
+ * - gestor: funcionário/instrutor da própria loja.
+ */
+export function canActOnTarget(requester: RequesterProfile, target: TargetProfile) {
+  if (target.id === requester.id) return true;
+  if (target.is_master) return false;
+  if (target.role === 'admin') return requester.is_master;
+  if (requester.role === 'admin') return true;
+  if (requester.role === 'gestor') {
+    return (
+      (target.role === 'funcionario' || target.role === 'instrutor') &&
+      !!requester.store_id &&
+      target.store_id === requester.store_id
+    );
+  }
+  return false;
+}
+
+/** Grava um evento na auditoria com o autor da ação. Nunca derruba a requisição. */
+export async function audit(
+  requester: RequesterProfile,
+  action: string,
+  target: { id?: string | null; name?: string | null } = {},
+  details: Record<string, unknown> = {},
+) {
+  const { error } = await supabaseAdmin.from('audit_log').insert({
+    actor_id: requester.id,
+    actor_name: requester.full_name,
+    actor_email: requester.email,
+    action,
+    entity: 'usuario',
+    entity_id: target.id ?? null,
+    target_name: target.name ?? null,
+    details,
+  });
+  if (error) console.error('[audit]', action, error.message);
 }
 
 /** Mínimo 8 caracteres, com pelo menos uma letra e um número. */

@@ -14,5 +14,10 @@ where lower(u.email) = 'rodrigo.franco@nacar.com.br'
 on conflict (id) do update
 set role = 'admin', situation = 'active', is_active = true, updated_at = now();
 
--- Deve retornar 1 linha com role = admin
-select id, full_name, email, role, situation from public.profiles where role = 'admin';
+-- Administrador master (v3.4): invisível para os outros e só ele mexe no próprio cadastro.
+update public.profiles set is_master = true
+where lower(email) = 'rodrigo.franco@nacar.com.br'
+  and not exists (select 1 from public.profiles where is_master);
+
+-- Deve retornar 1 linha com role = admin e is_master = true
+select id, full_name, email, role, situation, is_master from public.profiles where role = 'admin';

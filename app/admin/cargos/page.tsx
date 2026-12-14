@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { supabase } from '../../../lib/supabaseClient';
 import { getCurrentUserId } from '../../../lib/auth';
+import { friendlyError } from '../../../lib/errors';
 
 type Position = {
   id: string;
@@ -85,7 +86,7 @@ export default function AdminPositionsPage() {
       .order('title', { ascending: true });
 
     if (error) {
-      setErrorMessage(`Erro ao buscar cargos: ${error.message}. Rode o SQL da v1.8 no Supabase.`);
+      setErrorMessage(`Erro ao buscar cargos: ${friendlyError(error.message)}`);
       setLoading(false);
       return;
     }
@@ -138,7 +139,7 @@ export default function AdminPositionsPage() {
     setSaving(false);
 
     if (error) {
-      setErrorMessage(`Erro ao salvar cargo: ${error.message}`);
+      setErrorMessage(`Erro ao salvar cargo: ${friendlyError(error.message)}`);
       return;
     }
 
@@ -157,7 +158,7 @@ export default function AdminPositionsPage() {
       .eq('id', position.id);
 
     if (error) {
-      setErrorMessage(`Erro ao alterar cargo: ${error.message}`);
+      setErrorMessage(`Erro ao alterar cargo: ${friendlyError(error.message)}`);
       return;
     }
 

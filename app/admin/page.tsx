@@ -21,11 +21,11 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { supabase } from '../../lib/supabaseClient';
-import { getCurrentProfile, type UserRole } from '../../lib/auth';
+import { getCurrentProfile, isMaster, type UserRole } from '../../lib/auth';
 import { percent } from '../../lib/format';
 import { PageContainer, PageHeader, StatTile } from '../../components/ui';
 
-type Action = { title: string; description: string; href: string; icon: LucideIcon; roles?: UserRole[] };
+type Action = { title: string; description: string; href: string; icon: LucideIcon; roles?: UserRole[]; masterOnly?: boolean };
 
 const sections: { title: string; actions: Action[] }[] = [
   {
@@ -53,19 +53,23 @@ const sections: { title: string; actions: Action[] }[] = [
     actions: [
       { title: 'Relatórios executivos', description: 'Indicadores, ranking, atrasos e CSV.', href: '/admin/relatorios', icon: BarChart3 },
       { title: 'Avisos', description: 'Comunicados para os colaboradores.', href: '/admin/avisos', icon: Megaphone, roles: ['admin', 'gestor'] },
-      { title: 'Segurança e produção', description: 'Checklists de publicação.', href: '/admin/seguranca', icon: ShieldCheck, roles: ['admin'] },
+      { title: 'Segurança e auditoria', description: 'Quem fez o quê, acessos e administradores.', href: '/admin/seguranca', icon: ShieldCheck, masterOnly: true },
     ],
   },
 ];
 
 export default function AdminHomePage() {
   const [role, setRole] = useState<UserRole>('funcionario');
+  const [master, setMaster] = useState(false);
   const [stats, setStats] = useState({ people: 0, courses: 0, enrollments: 0, approved: 0, overdue: 0 });
 
   useEffect(() => {
     async function load() {
       const profile = await getCurrentProfile();
-      if (profile) setRole(profile.role);
+      if (profile) {
+        setRole(profile.role);
+        setMaster(isMaster(profile));
+      }
 
       const count = (query: PromiseLike<{ count: number | null }>) => query.then((r) => r.count || 0);
       const today = new Date().toISOString().slice(0, 10);
@@ -97,7 +101,9 @@ export default function AdminHomePage() {
 
       <div className="space-y-8">
         {sections.map((section) => {
-          const visible = section.actions.filter((action) => !action.roles || action.roles.includes(role));
+          const visible = section.actions.filter(
+            (action) => (action.masterOnly ? master : !action.roles || action.roles.includes(role)),
+          );
           if (visible.length === 0) return null;
 
           return (

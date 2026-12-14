@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { supabase } from '../../../lib/supabaseClient';
 import { getCurrentUserId } from '../../../lib/auth';
+import { friendlyError } from '../../../lib/errors';
 
 type Group = {
   id: string;
@@ -149,7 +150,7 @@ export default function AdminGroupsPage() {
     const firstError = groupsResult.error || profilesResult.error || membersResult.error;
 
     if (firstError) {
-      setErrorMessage(`Erro ao carregar grupos: ${firstError.message}. Rode o SQL da v1.8 no Supabase.`);
+      setErrorMessage(`Erro ao carregar grupos: ${friendlyError(firstError.message)}`);
       setLoading(false);
       return;
     }
@@ -207,7 +208,7 @@ export default function AdminGroupsPage() {
     setSaving(false);
 
     if (error) {
-      setErrorMessage(`Erro ao salvar grupo: ${error.message}`);
+      setErrorMessage(`Erro ao salvar grupo: ${friendlyError(error.message)}`);
       return;
     }
 
@@ -226,7 +227,7 @@ export default function AdminGroupsPage() {
       .eq('id', group.id);
 
     if (error) {
-      setErrorMessage(`Erro ao alterar grupo: ${error.message}`);
+      setErrorMessage(`Erro ao alterar grupo: ${friendlyError(error.message)}`);
       return;
     }
 
@@ -253,7 +254,7 @@ export default function AdminGroupsPage() {
     );
 
     if (error) {
-      setErrorMessage(`Erro ao vincular usuário ao grupo: ${error.message}`);
+      setErrorMessage(`Erro ao vincular usuário ao grupo: ${friendlyError(error.message)}`);
       return;
     }
 
@@ -282,7 +283,7 @@ export default function AdminGroupsPage() {
       .eq('id', member.id);
 
     if (error) {
-      setErrorMessage(`Erro ao remover usuário do grupo: ${error.message}`);
+      setErrorMessage(`Erro ao remover usuário do grupo: ${friendlyError(error.message)}`);
       return;
     }
 

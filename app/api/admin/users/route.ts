@@ -3,7 +3,10 @@ import { supabaseAdmin } from '../../../../lib/supabaseAdmin';
 import {
   AuthError,
   allowedRoles,
+  audit,
+  canActOnTarget,
   canManageRole,
+  getTargetProfile,
   isUuid,
   isValidEmail,
   rateLimit,
@@ -53,6 +56,13 @@ export async function POST(request: NextRequest) {
         );
       }
       storeId = requester.store_id;
+    }
+
+    if (role === 'admin' && !requester.is_master) {
+      return NextResponse.json(
+        { error: 'Só o administrador master pode criar administradores.' },
+        { status: 403 }
+      );
     }
 
     if (!canManageRole(requester.role, role)) {
@@ -115,6 +125,7 @@ export async function POST(request: NextRequest) {
         whatsapp: nullableText(body.whatsapp, 30),
         situation,
         is_active: situation === 'active',
+        must_change_password: true,
         updated_at: new Date().toISOString(),
       },
       { onConflict: 'id' }
@@ -131,6 +142,8 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    await audit(requester, 'usuario.criado', { id: createdUser.user.id, name: fullName }, { perfil: role, email });
+
     return NextResponse.json({
       ok: true,
       userId: createdUser.user.id,
@@ -143,5 +156,68 @@ export async function POST(request: NextRequest) {
 
     console.error('[api/admin/users] erro inesperado', error);
     return NextResponse.json({ error: 'Erro inesperado ao criar usuário.' }, { status: 500 });
+  }
+}
+
+/**
+ * Exclui o usuário de vez (login + cadastro + histórico).
+ * Só administrador. O master e o próprio usuário não podem ser excluídos.
+ */
+export async function DELETE(request: NextRequest) {
+  try {
+    const requester = await requireManager(request);
+
+    if (requester.role !== 'admin') {
+      return NextResponse.json({ error: 'Só administradores podem excluir usuários.' }, { status: 403 });
+    }
+
+    if (!rateLimit(`delete-user:${requester.id}`, 10)) {
+      return NextResponse.json({ error: 'Muitas tentativas. Aguarde um minuto.' }, { status: 429 });
+    }
+
+    const body = await request.json().catch(() => null);
+    const userId = typeof body?.userId === 'string' ? body.userId.trim() : '';
+
+    if (!isUuid(userId)) {
+      return NextResponse.json({ error: 'Usuário não informado.' }, { status: 400 });
+    }
+
+    if (userId === requester.id) {
+      return NextResponse.json({ error: 'Você não pode excluir o próprio usuário.' }, { status: 403 });
+    }
+
+    const target = await getTargetProfile(userId);
+
+    if (!target || target.is_master) {
+      return NextResponse.json({ error: 'Usuário não encontrado.' }, { status: 404 });
+    }
+
+    if (!canActOnTarget(requester, target)) {
+      return NextResponse.json({ error: 'Você não pode excluir este usuário.' }, { status: 403 });
+    }
+
+    const { error } = await supabaseAdmin.auth.admin.deleteUser(userId);
+
+    if (error && !/not.?found/i.test(error.message)) {
+      console.error('[api/admin/users] deleteUser', error.message);
+      return NextResponse.json({ error: 'Não foi possível excluir o usuário.' }, { status: 400 });
+    }
+
+    // Se o login já não existia, remove o cadastro que sobrou.
+    await supabaseAdmin.from('profiles').delete().eq('id', userId);
+
+    await audit(requester, 'usuario.excluido', { id: userId, name: target.full_name || target.email }, {
+      perfil: target.role,
+      email: target.email,
+    });
+
+    return NextResponse.json({ ok: true, message: 'Usuário excluído.' });
+  } catch (error) {
+    if (error instanceof AuthError) {
+      return NextResponse.json({ error: error.message }, { status: error.status });
+    }
+
+    console.error('[api/admin/users] erro inesperado ao excluir', error);
+    return NextResponse.json({ error: 'Erro inesperado ao excluir usuário.' }, { status: 500 });
   }
 }

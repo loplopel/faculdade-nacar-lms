@@ -68,7 +68,7 @@ export default function LoginPage() {
       return;
     }
 
-    window.location.href = getDefaultRouteForRole(profile.role);
+    window.location.href = profile.must_change_password ? '/trocar-senha' : getDefaultRouteForRole(profile.role);
   }
 
   return (
